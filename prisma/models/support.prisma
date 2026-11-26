@@ -1,0 +1,42 @@
+model SupportRequest {
+  id              String               @id @default(uuid())
+  reference       String               @unique
+  userId          String?
+  assignedAdminId String?
+  quoteRequestId  String?
+  orderId         String?
+  productId       String?
+  requesterName   String
+  requesterEmail  String
+  requesterPhone  String?
+  subject         String
+  description     String
+  category        String?
+  priority        SupportPriority      @default(NORMAL)
+  status          SupportRequestStatus @default(OPEN)
+  internalNotes   String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  resolvedAt      DateTime?
+  user            User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedAdmin   Admin?               @relation("SupportRequestAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  messages        SupportMessage[]
+
+  @@index([status, priority, createdAt])
+  @@index([requesterEmail, createdAt])
+  @@index([userId, createdAt])
+  @@index([assignedAdminId, status])
+}
+
+model SupportMessage {
+  id               String         @id @default(uuid())
+  supportRequestId String
+  authorType       String
+  authorId         String?
+  body             String
+  internal         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  supportRequest   SupportRequest @relation(fields: [supportRequestId], references: [id], onDelete: Cascade)
+
+  @@index([supportRequestId, createdAt])
+}

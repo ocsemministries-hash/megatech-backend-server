@@ -3,22 +3,26 @@
 // Google sign-in links via `googleSub`.
 
 model User {
-  id                 String              @id @default(uuid())
-  firstName          String
-  lastName           String
-  email              String              @unique
-  phone              String?
-  country            String              @default("")
-  passwordHash       String?
-  googleSub          String?             @unique
-  loginOtpEnabled    Boolean             @default(false)
-  status             UserStatus          @default(PENDING)
-  lastLoginAt        DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  tokens             VerificationToken[]
-  subscriptions      Subscriber[]        @relation("SubscriberUser")
-  payments           PaymentTransaction[]
+  id              String               @id @default(uuid())
+  firstName       String
+  lastName        String
+  email           String               @unique
+  phone           String?
+  country         String               @default("")
+  passwordHash    String?
+  googleSub       String?              @unique
+  loginOtpEnabled Boolean              @default(false)
+  status          UserStatus           @default(PENDING)
+  lastLoginAt     DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  tokens          VerificationToken[]
+  subscriptions   Subscriber[]         @relation("SubscriberUser")
+  payments        PaymentTransaction[]
+  quoteRequests   QuoteRequest[]
+  quotations      Quotation[]
+  orders          Order[]
+  supportRequests SupportRequest[]
 
   @@index([email])
 }

@@ -14,6 +14,14 @@ export const RBAC_RESOURCES = [
   'audit',
   'dashboard',
   'subscribers',
+  'products',
+  'productImports',
+  'quotes',
+  'quotations',
+  'orders',
+  'siteContent',
+  'supportRequests',
+  'customers',
 ] as const;
 
 export type RbacResource = (typeof RBAC_RESOURCES)[number];

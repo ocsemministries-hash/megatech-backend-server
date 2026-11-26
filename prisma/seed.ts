@@ -9,7 +9,21 @@ const DEFAULT_GRANTS: Record<string, readonly string[]> = {
   VIEWER: ['view'],
 };
 
-const GRANTED_RESOURCES = ['admins', 'roles', 'accounts', 'profile', 'audit', 'subscribers'] as const;
+const GRANTED_RESOURCES = [
+  'admins',
+  'roles',
+  'accounts',
+  'profile',
+  'audit',
+  'subscribers',
+  'products',
+  'quotes',
+  'quotations',
+  'orders',
+  'siteContent',
+  'supportRequests',
+  'customers',
+] as const;
 
 /**
  * Grants the baseline permissions to the system roles. Add-only: existing
@@ -37,6 +51,15 @@ export async function seedDefaultGrants(): Promise<number> {
   // Dashboard is read-only for every non-super role, so it only gets `view`.
   for (const roleId of roleIdByName.values()) {
     data.push({ roleId, permissionId: permissionKey('dashboard', 'view') });
+  }
+
+  // Product imports are deliberately limited to admins; they are not part of
+  // the normal editor/viewer catalog workflow.
+  const adminRoleId = roleIdByName.get('ADMIN');
+  if (adminRoleId) {
+    for (const action of ['view', 'create'] as const) {
+      data.push({ roleId: adminRoleId, permissionId: permissionKey('productImports', action) });
+    }
   }
 
   if (data.length === 0) return 0;

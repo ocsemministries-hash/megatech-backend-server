@@ -45,3 +45,68 @@ enum PaymentStatus {
   FAILED
   REFUNDED
 }
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProductImportStatus {
+  VALIDATING
+  READY
+  APPLYING
+  COMPLETED
+  FAILED
+}
+
+enum QuoteRequestStatus {
+  NEW
+  ACKNOWLEDGED
+  IN_REVIEW
+  QUOTED
+  ACCEPTED
+  CONVERTED
+  DECLINED
+  CANCELLED
+  CLOSED
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CONVERTED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  READY_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum SiteContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SupportRequestStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum SupportPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}

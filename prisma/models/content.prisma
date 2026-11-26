@@ -1,0 +1,20 @@
+model SiteContent {
+  id           String            @id @default(uuid())
+  key          String            @unique
+  type         String
+  title        String?
+  subtitle     String?
+  body         String?
+  content      Json?
+  media        Json?
+  status       SiteContentStatus @default(DRAFT)
+  version      Int               @default(1)
+  authoredById String
+  publishedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  authoredBy   Admin             @relation("SiteContentAuthor", fields: [authoredById], references: [id], onDelete: Restrict)
+
+  @@index([status, updatedAt])
+  @@index([authoredById, updatedAt])
+}

@@ -1,22 +1,28 @@
 // Admin identity and role-based access control (RBAC) models.
 
 model Admin {
-  id                 String              @id @default(uuid())
-  firstName          String
-  lastName           String
-  email              String              @unique
-  phone              String?
-  passwordHash       String
-  googleSub          String?             @unique
-  status             AdminStatus         @default(PENDING)
-  isSuperAdmin       Boolean             @default(false)
-  roleId             String?
-  role               Role?               @relation(fields: [roleId], references: [id], onDelete: SetNull)
-  lastLoginAt        DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  tokens             VerificationToken[]
-  auditLogs          AuditLog[]
+  id                      String              @id @default(uuid())
+  firstName               String
+  lastName                String
+  email                   String              @unique
+  phone                   String?
+  passwordHash            String
+  googleSub               String?             @unique
+  status                  AdminStatus         @default(PENDING)
+  isSuperAdmin            Boolean             @default(false)
+  roleId                  String?
+  role                    Role?               @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  lastLoginAt             DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  tokens                  VerificationToken[]
+  auditLogs               AuditLog[]
+  assignedQuoteRequests   QuoteRequest[]      @relation("QuoteRequestAssignee")
+  createdQuotations       Quotation[]         @relation("QuotationCreator")
+  assignedOrders          Order[]             @relation("OrderAssignee")
+  authoredContent         SiteContent[]       @relation("SiteContentAuthor")
+  assignedSupportRequests SupportRequest[]    @relation("SupportRequestAssignee")
+  productImports          ProductImport[]
 
   @@index([email])
 }

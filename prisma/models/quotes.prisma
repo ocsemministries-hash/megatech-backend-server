@@ -1,0 +1,92 @@
+// Quote requests capture customer demand. Commercial prices belong only on a
+// quotation, never on the public product catalog.
+
+model QuoteRequest {
+  id              String             @id @default(uuid())
+  reference       String             @unique
+  userId          String?
+  assignedAdminId String?
+  requesterName   String
+  requesterEmail  String
+  requesterPhone  String
+  company         String?
+  sector          String?
+  location        String?
+  projectBrief    String
+  source          SubmissionSource   @default(PUBLIC)
+  status          QuoteRequestStatus @default(NEW)
+  internalNotes   String?
+  customerNotes   String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  acknowledgedAt  DateTime?
+  closedAt        DateTime?
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedAdmin   Admin?             @relation("QuoteRequestAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  items           QuoteRequestItem[]
+  quotations      Quotation[]
+  orders          Order[]
+
+  @@index([status, createdAt])
+  @@index([requesterEmail, createdAt])
+  @@index([userId, createdAt])
+  @@index([assignedAdminId, status])
+}
+
+model QuoteRequestItem {
+  id             String       @id @default(uuid())
+  quoteRequestId String
+  productId      String?
+  productName    String
+  productSku     String?
+  productSlug    String?
+  quantity       Int          @default(1)
+  requestNotes   String?
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  product        Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([quoteRequestId])
+  @@index([productId])
+}
+
+model Quotation {
+  id              String          @id @default(uuid())
+  quoteNumber     String          @unique
+  quoteRequestId  String
+  userId          String?
+  createdById     String
+  status          QuotationStatus @default(DRAFT)
+  currency        String          @default("NGN")
+  subtotalMinor   Int             @default(0)
+  adjustmentMinor Int             @default(0)
+  totalMinor      Int             @default(0)
+  validUntil      DateTime?
+  terms           String?
+  notes           String?
+  sentAt          DateTime?
+  acceptedAt      DateTime?
+  rejectedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  quoteRequest    QuoteRequest    @relation(fields: [quoteRequestId], references: [id], onDelete: Restrict)
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdBy       Admin           @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items           QuotationItem[]
+  order           Order?
+
+  @@index([quoteRequestId])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model QuotationItem {
+  id             String    @id @default(uuid())
+  quotationId    String
+  description    String
+  quantity       Int       @default(1)
+  unitPriceMinor Int
+  totalMinor     Int
+  quotation      Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+}

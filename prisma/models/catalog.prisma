@@ -1,0 +1,51 @@
+// Public catalog entities. Products are request-for-quotation items; they do
+// not contain public pricing or checkout inventory.
+
+model Product {
+  id               String             @id @default(uuid())
+  sku              String             @unique
+  slug             String             @unique
+  name             String
+  shortDescription String?
+  description      String?
+  category         String
+  brand            String?
+  specifications   Json?
+  imageUrl         String?
+  externalUrl      String?
+  status           ProductStatus      @default(DRAFT)
+  featured         Boolean            @default(false)
+  sortOrder        Int                @default(0)
+  publishedAt      DateTime?
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  quoteItems       QuoteRequestItem[]
+
+  @@index([status, featured, sortOrder])
+  @@index([category, status])
+  @@index([brand, status])
+  @@index([createdAt])
+}
+
+model ProductImport {
+  id            String              @id @default(uuid())
+  filename      String
+  status        ProductImportStatus @default(VALIDATING)
+  totalRows     Int                 @default(0)
+  createdCount  Int                 @default(0)
+  updatedCount  Int                 @default(0)
+  skippedCount  Int                 @default(0)
+  failedCount   Int                 @default(0)
+  errors        Json?
+  initiatedById String
+  startedAt     DateTime            @default(now())
+  completedAt   DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  initiatedBy   Admin               @relation(fields: [initiatedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([initiatedById, createdAt])
+}

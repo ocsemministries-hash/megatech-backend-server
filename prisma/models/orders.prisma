@@ -1,0 +1,26 @@
+model Order {
+  id              String        @id @default(uuid())
+  orderNumber     String        @unique
+  quoteRequestId  String
+  quotationId     String        @unique
+  userId          String?
+  assignedAdminId String?
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(PENDING)
+  deliveryAddress String?
+  fulfilmentNotes String?
+  internalNotes   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  confirmedAt     DateTime?
+  completedAt     DateTime?
+  quoteRequest    QuoteRequest  @relation(fields: [quoteRequestId], references: [id], onDelete: Restrict)
+  quotation       Quotation     @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedAdmin   Admin?        @relation("OrderAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([paymentStatus, createdAt])
+  @@index([userId, createdAt])
+  @@index([assignedAdminId, status])
+}
