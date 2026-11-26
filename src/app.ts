@@ -14,6 +14,7 @@ import { newsletterRouter } from '@/modules/newsletter/newsletter.route';
 import { productRouter } from '@/modules/product/product.route';
 import { adminProductRouter } from '@/modules/product/admin.product.route';
 import { publicCategoryRouter, adminCategoryRouter } from '@/modules/product/category.route';
+import { quoteRequestRouter, adminQuoteRequestRouter } from '@/modules/quoteRequest/quoteRequest.route';
 import { initializeEventListeners } from '@/lib/events';
 
 const app = express();
@@ -56,6 +57,8 @@ app.use('/api/v1/products/categories', publicCategoryRouter());
 app.use('/api/v1/products', productRouter());
 app.use('/api/v1/admin/products', adminProductRouter());
 app.use('/api/v1/admin/product-categories', adminCategoryRouter());
+app.use('/api/v1/quote-requests', quoteRequestRouter());
+app.use('/api/v1/admin/quote-requests', adminQuoteRequestRouter());
 
 // Health check
 app.get('/health', (_req, res) => {

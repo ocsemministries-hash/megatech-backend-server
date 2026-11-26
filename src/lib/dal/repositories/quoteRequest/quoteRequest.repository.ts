@@ -10,6 +10,10 @@ export class QuoteRequestRepository extends BaseRepository<QuoteRequest, CreateQ
     super(prisma.quoteRequest as unknown as ModelDelegate<QuoteRequest>);
   }
 
+  async findById(id: string, db: DbClient = prisma): Promise<QuoteRequest & { items: unknown[] } | null> {
+    return db.quoteRequest.findUnique({ where: { id }, include: { items: { orderBy: { id: 'asc' } } } }) as Promise<QuoteRequest & { items: unknown[] } | null>;
+  }
+
   async findByReference(reference: string, db: DbClient = prisma): Promise<QuoteRequest | null> {
     return db.quoteRequest.findUnique({ where: { reference }, include: { items: true } });
   }

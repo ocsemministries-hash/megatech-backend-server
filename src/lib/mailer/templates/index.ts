@@ -3,3 +3,4 @@ export { resetPasswordMailTemp } from './resetPassword.mail';
 export { adminInviteMailTemp } from './adminInvite.mail';
 export { welcomeAdminMailTemp } from './welcome.mail';
 export { newsletterMailTemp } from './newsletter.mail';
+export { quoteRequestMailTemp } from './quoteRequest.mail';

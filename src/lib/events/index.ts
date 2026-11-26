@@ -5,6 +5,7 @@ import { registerUserAuthEventListeners } from '@/modules/userAuth/userAuth.even
 import { registerAdminEventListeners } from '@/modules/admin/admin.events';
 import { registerNewsletterEventListeners } from '@/modules/admin/admin.newsletter.events';
 import { registerAuditEventListeners } from '@/modules/audit/audit.events';
+import { registerQuoteRequestEventListeners } from '@/modules/quoteRequest/quoteRequest.events';
 
 // Module event files import the bus from './event-bus' directly so registering
 // listeners here cannot create a circular import back into this barrel.
@@ -25,6 +26,7 @@ export const initializeEventListeners = (): void => {
   registerAdminEventListeners();
   registerNewsletterEventListeners();
   registerAuditEventListeners();
+  registerQuoteRequestEventListeners();
 
   initialized = true;
   logger.info('✅ All background event listeners initialized.');
