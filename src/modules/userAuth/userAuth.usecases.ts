@@ -215,7 +215,7 @@ export class UserAuthUsecases {
   /** Step 1 — password check, then MFA OTP. Google-only accounts must use Google. */
   async login(input: LoginInput): Promise<PasswordLoginResult> {
     try {
-      const user = await this.users.findByEmail(input.email);
+      let user = await this.users.findByEmail(input.email);
       if (!user) {
         logger.warn(`[user-auth] login failed: unknown email ${input.email}`);
         throw new InvalidCredentialsError();
@@ -267,7 +267,7 @@ export class UserAuthUsecases {
   /** Step 2 — consume MFA OTP and create the session. */
   async verifyOtp(input: VerifyOtpInput): Promise<UserSession> {
     try {
-      const user = await this.users.findByEmail(input.email);
+      let user = await this.users.findByEmail(input.email);
       if (!user) {
         logger.warn(`[user-auth] MFA OTP verification failed: user ${input.email} not found`);
         throw new InvalidCredentialsError();
@@ -291,11 +291,8 @@ export class UserAuthUsecases {
       }
 
       if (!wasPending) {
-        // A newly verified account already consumed VERIFY_EMAIL above. Active
-        // accounts continue through the normal login-MFA OTP path.
-        if (user.loginOtpEnabled) {
-          await this.consumeOtp(user.email, input.otp, 'OTP');
-        }
+        // Active accounts continue through the normal login-MFA OTP path.
+        await this.consumeOtp(user.email, input.otp, 'OTP');
       }
 
       await this.users.setLastLogin(user.id);
