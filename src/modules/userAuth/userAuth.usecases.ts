@@ -180,7 +180,7 @@ export class UserAuthUsecases {
 
   async verifyEmail(input: VerifyEmailInput): Promise<{ user: User }> {
     try {
-      const user = await this.users.findByEmail(input.email);
+      let user = await this.users.findByEmail(input.email);
       if (!user) {
         logger.warn(`[user-auth] email verification failed: user ${input.email} not found`);
         throw new InvalidCredentialsError();
@@ -273,12 +273,30 @@ export class UserAuthUsecases {
         throw new InvalidCredentialsError();
       }
 
-      if (user.status !== 'ACTIVE') {
+      const wasPending = user.status === 'PENDING';
+      if (wasPending) {
+        // Backward-compatible verification path: older client builds used the
+        // login OTP endpoint for the first account verification step.
+        await this.consumeOtp(user.email, input.otp, 'VERIFY_EMAIL');
+        const verified = await this.users.updateUser(user.id, { status: 'ACTIVE' });
+        eventBus.safeEmit<UserWelcomeMailRequestedPayload>(USER_AUTH_EVENTS.WELCOME_MAIL_REQUESTED, {
+          userId: verified.id,
+          email: verified.email,
+          firstName: verified.firstName,
+        });
+        user = verified;
+      } else if (user.status !== 'ACTIVE') {
         logger.warn(`[user-auth] MFA OTP verification blocked: account ${input.email} inactive`);
         throw new AccountInactiveError();
       }
 
-      await this.consumeOtp(user.email, input.otp, 'OTP');
+      if (!wasPending) {
+        // A newly verified account already consumed VERIFY_EMAIL above. Active
+        // accounts continue through the normal login-MFA OTP path.
+        if (user.loginOtpEnabled) {
+          await this.consumeOtp(user.email, input.otp, 'OTP');
+        }
+      }
 
       await this.users.setLastLogin(user.id);
       recordAudit({
