@@ -7,6 +7,7 @@
     "build": "prisma generate && tsc && tsc-alias",
     "start": "node dist/deploy.js && node dist/server.js",
     "db:deploy": "tsx src/deploy.ts",
+    "catalog:import": "tsx src/catalog-import.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

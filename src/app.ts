@@ -11,6 +11,9 @@ import { adminRouter } from '@/modules/admin/admin.route';
 import { rbacRouter } from '@/modules/rbac/rbac.route';
 import { paymentsRouter } from '@/modules/payments/payments.route';
 import { newsletterRouter } from '@/modules/newsletter/newsletter.route';
+import { productRouter } from '@/modules/product/product.route';
+import { adminProductRouter } from '@/modules/product/admin.product.route';
+import { publicCategoryRouter, adminCategoryRouter } from '@/modules/product/category.route';
 import { initializeEventListeners } from '@/lib/events';
 
 const app = express();
@@ -21,7 +24,9 @@ initializeEventListeners();
 
 // Standard Middlewares
 app.use(express.json({
-  limit: '10kb',
+  // Product catalogue imports are validated again at the endpoint; keep the
+  // global parser large enough for a realistic JSON catalogue.
+  limit: '5mb',
   verify: (req, _res, buffer) => { (req as Request).rawBody = Buffer.from(buffer); },
 })); // Raw bytes also allow verification of signed provider webhooks.
 app.use(express.urlencoded({ extended: true }));
@@ -47,6 +52,10 @@ app.use('/api/v1/admin', adminRouter());
 app.use('/api/v1/admin', rbacRouter());
 app.use('/api/v1/payments', paymentsRouter());
 app.use('/api/v1/newsletter', newsletterRouter());
+app.use('/api/v1/products/categories', publicCategoryRouter());
+app.use('/api/v1/products', productRouter());
+app.use('/api/v1/admin/products', adminProductRouter());
+app.use('/api/v1/admin/product-categories', adminCategoryRouter());
 
 // Health check
 app.get('/health', (_req, res) => {

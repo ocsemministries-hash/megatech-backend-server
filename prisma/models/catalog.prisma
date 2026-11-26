@@ -8,7 +8,7 @@ model Product {
   name             String
   shortDescription String?
   description      String?
-  category         String
+  categoryId       String
   brand            String?
   specifications   Json?
   imageUrl         String?
@@ -22,11 +22,26 @@ model Product {
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   quoteItems       QuoteRequestItem[]
+  category         ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   @@index([status, featured, sortOrder])
-  @@index([category, status])
+  @@index([categoryId, status])
   @@index([brand, status])
   @@index([createdAt])
+}
+
+model ProductCategory {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([published, sortOrder])
 }
 
 model ProductImport {
