@@ -17,6 +17,8 @@ import { publicCategoryRouter, adminCategoryRouter } from '@/modules/product/cat
 import { quoteRequestRouter, adminQuoteRequestRouter } from '@/modules/quoteRequest/quoteRequest.route';
 import { quotationRouter, adminQuotationRouter } from '@/modules/quotation/quotation.route';
 import { orderRouter, adminOrderRouter } from '@/modules/order/order.route';
+import { supportRouter, adminSupportRouter } from '@/modules/support/support.route';
+import { publicContentRouter, adminContentRouter } from '@/modules/siteContent/siteContent.route';
 import { initializeEventListeners } from '@/lib/events';
 
 const app = express();
@@ -65,6 +67,10 @@ app.use('/api/v1/quotations', quotationRouter());
 app.use('/api/v1/admin/quotations', adminQuotationRouter());
 app.use('/api/v1/orders', orderRouter());
 app.use('/api/v1/admin/orders', adminOrderRouter());
+app.use('/api/v1/support-requests', supportRouter());
+app.use('/api/v1/admin/support-requests', adminSupportRouter());
+app.use('/api/v1/site-content', publicContentRouter());
+app.use('/api/v1/admin/site-content', adminContentRouter());
 
 // Health check
 app.get('/health', (_req, res) => {
