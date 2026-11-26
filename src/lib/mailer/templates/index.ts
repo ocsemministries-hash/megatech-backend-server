@@ -4,3 +4,4 @@ export { adminInviteMailTemp } from './adminInvite.mail';
 export { welcomeAdminMailTemp } from './welcome.mail';
 export { newsletterMailTemp } from './newsletter.mail';
 export { quoteRequestMailTemp } from './quoteRequest.mail';
+export { quotationMailTemp } from './quotation.mail';

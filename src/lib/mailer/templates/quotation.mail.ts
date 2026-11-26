@@ -1,0 +1,2 @@
+import { escapeHtml } from '@/utils/escapeHtml';
+export const quotationMailTemp = (name: string, quoteNumber: string, total: string, portalUrl: string): string => `<html><body style="font-family:Arial,sans-serif"><h2>Your Megatech quotation is ready</h2><p>Hello ${escapeHtml(name)},</p><p>Quotation <strong>${escapeHtml(quoteNumber)}</strong> is ready for your review.</p><p>Total: <strong>${escapeHtml(total)}</strong></p><p><a href="${escapeHtml(portalUrl)}">Review quotation</a></p></body></html>`;
