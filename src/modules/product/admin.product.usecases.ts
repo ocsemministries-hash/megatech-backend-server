@@ -26,8 +26,8 @@ export class AdminProductUsecases {
     if (existingSku) throw new HttpError(409, 'A product with this SKU already exists');
     const existingSlug = await this.products.findBySlug(input.slug);
     if (existingSlug) throw new HttpError(409, 'A product with this slug already exists');
-    const { categoryId, ...fields } = input;
-    const created = await this.products.create({ ...fields, category: { connect: { id: categoryId } }, specifications: toJsonInput(input.specifications), status: 'DRAFT', createdById: adminId, updatedById: adminId });
+    const { categoryId, images, ...fields } = input;
+    const created = await this.products.create({ ...fields, imageUrl: images?.[0] ?? input.imageUrl ?? null, imageUrls: toJsonInput(images), category: { connect: { id: categoryId } }, specifications: toJsonInput(input.specifications), status: 'DRAFT', createdById: adminId, updatedById: adminId });
     return this.getById(created.id);
   }
 
@@ -42,8 +42,8 @@ export class AdminProductUsecases {
       if (duplicate && duplicate.id !== id) throw new HttpError(409, 'A product with this slug already exists');
     }
     if (input.status && input.status !== current.status) assertTransition(PRODUCT_TRANSITIONS, current.status, input.status);
-    const { categoryId, ...fields } = input;
-    await this.products.update(id, { ...fields, ...(categoryId ? { category: { connect: { id: categoryId } } } : {}), specifications: toJsonInput(input.specifications), updatedById: adminId, ...(input.status === 'PUBLISHED' ? { publishedAt: new Date() } : {}) });
+    const { categoryId, images, ...fields } = input;
+    await this.products.update(id, { ...fields, ...(images ? { imageUrl: images[0] ?? null, imageUrls: toJsonInput(images) } : {}), ...(categoryId ? { category: { connect: { id: categoryId } } } : {}), specifications: toJsonInput(input.specifications), updatedById: adminId, ...(input.status === 'PUBLISHED' ? { publishedAt: new Date() } : {}) });
     return this.getById(id);
   }
 

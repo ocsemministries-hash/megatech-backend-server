@@ -1,4 +1,4 @@
-import type { Prisma, Product, ProductImport } from '@prisma/client';
+import { Prisma, type Product, type ProductImport } from '@prisma/client';
 import { HttpError } from '@/lib/errors/http.error';
 import { prisma } from '@/lib/dal/base/prisma.client';
 import { ProductImportRepository } from '@/lib/dal/repositories/productImport/productImport.repository';
@@ -15,6 +15,7 @@ type CatalogRow = {
   specifications?: unknown;
   image?: string | null;
   imageUrl?: string | null;
+  images?: string[];
   url?: string | null;
   externalUrl?: string | null;
   featured?: boolean;
@@ -32,6 +33,7 @@ type NormalizedProduct = {
   brand: string | null;
   specifications: Prisma.InputJsonValue | null;
   imageUrl: string | null;
+  images: string[];
   externalUrl: string | null;
   featured: boolean;
   sortOrder: number;
@@ -74,7 +76,8 @@ const normalizeRow = (row: CatalogRow, index: number): NormalizedProduct => {
     category,
     brand: row.brand ?? null,
     specifications: asJson(row.specifications),
-    imageUrl: row.imageUrl ?? row.image ?? null,
+    imageUrl: row.images?.[0] ?? row.imageUrl ?? row.image ?? null,
+    images: Array.from(new Set((row.images ?? [row.imageUrl ?? row.image]).filter((image): image is string => Boolean(image)))),
     externalUrl: row.externalUrl ?? row.url ?? null,
     featured: row.featured ?? index < 8,
     sortOrder: row.sortOrder ?? index,
@@ -140,7 +143,7 @@ export class ProductImportUsecases {
           const categorySlug = slugify(product.category);
           const category = await db.productCategory.findUnique({ where: { slug: categorySlug } }) ?? await db.productCategory.findUnique({ where: { name: product.category } }) ?? await db.productCategory.create({ data: { slug: categorySlug, name: product.category, sortOrder: 0 } });
           const status = options.publish ? product.requestedStatus : existing?.status ?? 'DRAFT';
-          const data = { sku: product.sku, slug: product.slug, name: product.name, shortDescription: product.shortDescription, description: product.description, categoryId: category.id, brand: product.brand, specifications: product.specifications ?? undefined, imageUrl: product.imageUrl, externalUrl: product.externalUrl, featured: product.featured, sortOrder: product.sortOrder, status, publishedAt: status === 'PUBLISHED' ? new Date() : existing?.publishedAt ?? null, updatedById: options.adminId };
+           const data = { sku: product.sku, slug: product.slug, name: product.name, shortDescription: product.shortDescription, description: product.description, categoryId: category.id, brand: product.brand, specifications: product.specifications ?? undefined, imageUrl: product.imageUrl, imageUrls: product.images.length ? product.images : Prisma.JsonNull, externalUrl: product.externalUrl, featured: product.featured, sortOrder: product.sortOrder, status, publishedAt: status === 'PUBLISHED' ? new Date() : existing?.publishedAt ?? null, updatedById: options.adminId };
           if (!existing) { await db.product.create({ data: { ...data, createdById: options.adminId } }); createdCount++; }
           else if (this.isUnchanged(existing, product) && (!options.publish || existing.status === status)) skippedCount++;
           else { await db.product.update({ where: { id: existing.id }, data }); updatedCount++; }
@@ -156,6 +159,7 @@ export class ProductImportUsecases {
   }
 
   private isUnchanged(existing: Product, product: NormalizedProduct): boolean {
-    return existing.slug === product.slug && existing.name === product.name && existing.brand === product.brand && existing.imageUrl === product.imageUrl && existing.externalUrl === product.externalUrl && existing.featured === product.featured && existing.sortOrder === product.sortOrder;
+    const existingImages = Array.isArray(existing.imageUrls) ? existing.imageUrls : existing.imageUrl ? [existing.imageUrl] : [];
+    return existing.slug === product.slug && existing.name === product.name && existing.brand === product.brand && existing.imageUrl === product.imageUrl && JSON.stringify(existingImages) === JSON.stringify(product.images) && existing.externalUrl === product.externalUrl && existing.featured === product.featured && existing.sortOrder === product.sortOrder;
   }
 }

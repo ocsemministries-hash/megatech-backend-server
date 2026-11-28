@@ -83,6 +83,15 @@ export const ENV = {
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
   CLOUDINARY_UPLOAD_FOLDER: process.env.CLOUDINARY_UPLOAD_FOLDER || 'megatech/media',
+  // AI content generation. Keys remain server-side and are never returned to clients.
+  AI_PROVIDER: process.env.AI_PROVIDER === 'openai' || process.env.AI_PROVIDER === 'openrouter' ? process.env.AI_PROVIDER : 'gemini',
+  AI_MODEL: process.env.AI_MODEL || undefined,
+  AI_TIMEOUT_MS: Number(process.env.AI_TIMEOUT_MS) || 30_000,
+  AI_MAX_OUTPUT_TOKENS: Number(process.env.AI_MAX_OUTPUT_TOKENS) || 1_200,
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+  OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',
+  OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'deepseek/deepseek-v4-flash',
   // Paystack secret is server-only; never expose it to the browser.
   PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || '',
 };

@@ -25,6 +25,7 @@ const productWriteFields = {
   brand: z.string().trim().max(120).nullable().optional(),
   specifications: z.unknown().nullable().optional(),
   imageUrl: z.string().trim().url().max(2_000).nullable().optional(),
+  images: z.array(z.string().trim().url().max(2_000)).max(20).optional(),
   externalUrl: z.string().trim().url().max(2_000).nullable().optional(),
   featured: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(1_000_000).optional(),

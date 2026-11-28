@@ -22,6 +22,7 @@ import { publicContentRouter, adminContentRouter } from '@/modules/siteContent/s
 import { adminMediaRouter } from '@/modules/media/media.route';
 import { adminCustomerRouter } from '@/modules/customer/customer.route';
 import { initializeEventListeners } from '@/lib/events';
+import { adminAiRouter } from '@/modules/ai/ai.route';
 
 const app = express();
 
@@ -75,6 +76,7 @@ app.use('/api/v1/site-content', publicContentRouter());
 app.use('/api/v1/admin/site-content', adminContentRouter());
 app.use('/api/v1/admin/media', adminMediaRouter());
 app.use('/api/v1/admin/customers', adminCustomerRouter());
+app.use('/api/v1/admin/ai', adminAiRouter());
 
 // Health check
 app.get('/health', (_req, res) => {

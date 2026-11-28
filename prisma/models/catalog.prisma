@@ -12,6 +12,7 @@ model Product {
   brand            String?
   specifications   Json?
   imageUrl         String?
+  imageUrls        Json?
   externalUrl      String?
   status           ProductStatus      @default(DRAFT)
   featured         Boolean            @default(false)
