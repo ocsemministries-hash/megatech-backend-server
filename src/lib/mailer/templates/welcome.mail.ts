@@ -1,34 +1,10 @@
-export const welcomeAdminMailTemp = (username: string, loginUrl: string): string => `
-<!doctype html>
-<html>
-  <body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden">
-            <tr>
-              <td style="background:#1e293b;padding:24px 32px">
-                <span style="color:#ffffff;font-size:18px;font-weight:bold">Megatech</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:32px">
-                <h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">Welcome, ${username}</h2>
-                <p style="color:#475569;font-size:14px;line-height:1.6">Your admin account is now active. You can sign in to the admin portal to start managing content.</p>
-                <p style="margin:24px 0">
-                  <a href="${loginUrl}" style="background:#1e293b;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:bold">Sign in</a>
-                </p>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:16px 32px;border-top:1px solid #e2e8f0">
-                <p style="margin:0;color:#94a3b8;font-size:12px">&copy; ${new Date().getFullYear()} Megatech</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>
-`;
+import { escapeHtml } from '@/utils/escapeHtml';
+import { emailButton, emailLayout } from './brand';
+
+export const welcomeAdminMailTemp = (username: string, loginUrl: string): string => emailLayout(`
+  <p style="margin:0 0 10px;color:#2f29b4;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Admin portal</p>
+  <h1 style="margin:0 0 14px;color:#0f172a;font-size:26px;line-height:1.15;letter-spacing:-.045em">Welcome, ${escapeHtml(username)}</h1>
+  <p style="margin:0 0 24px;color:#475569;font-size:14px;line-height:1.7">Your MegaTech admin account is active. Sign in to manage products, quotations, orders, support requests, and website content.</p>
+  <p style="margin:0 0 24px">${emailButton('Open admin portal', loginUrl)}</p>
+  <p style="margin:0;color:#64748b;font-size:13px;line-height:1.7">If you were not expecting this account, please contact the MegaTech team.</p>
+`, 'Your MegaTech admin account is ready');
