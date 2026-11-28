@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/dal/base/prisma.client';
 import { badRequest, notFound } from '@/lib/errors/http.error';
 import type { MagazinePayload, UpdateMagazineDto } from './magazine.validation';
+import { buildMagazinePdf } from './magazine.pdf';
 
 const slugify = (value: string): string => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'catalogue';
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue;
@@ -69,6 +70,10 @@ export class MagazineUsecases {
     const catalogue = payload.catalogues?.find((item: any) => item.slug === catalogueSlug);
     if (!catalogue) throw badRequest('Catalogue not found in magazine');
     return { schemaVersion: payload.schemaVersion, magazine: marketPayload(payload).magazine, catalogues: [catalogue] };
+  }
+
+  async exportPdf(id: string, catalogueSlug?: string) {
+    return buildMagazinePdf(await this.export(id, catalogueSlug));
   }
 
   private async replaceChildren(tx: any, magazineId: string, data: MagazinePayload) {
