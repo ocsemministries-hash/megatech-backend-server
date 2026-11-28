@@ -96,6 +96,12 @@ enum SiteContentStatus {
   ARCHIVED
 }
 
+enum MagazineStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 enum SupportRequestStatus {
   OPEN
   IN_PROGRESS

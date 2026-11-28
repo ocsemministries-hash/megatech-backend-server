@@ -1,0 +1,85 @@
+// Structured magazine and product catalogue content. The sourcePayload fields
+// retain the complete imported document so no catalogue detail is lost.
+
+model Magazine {
+  id              String          @id @default(uuid())
+  slug            String          @unique
+  title           String
+  edition         String?
+  description     String?
+  coverImageUrl   String?
+  sourceFilename  String?
+  sourcePayload   Json
+  status          MagazineStatus  @default(DRAFT)
+  currentVersion  Int             @default(1)
+  createdById     String?
+  updatedById     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  catalogues      MagazineCatalogue[]
+  versions        MagazineVersion[]
+
+  @@index([status, updatedAt])
+}
+
+model MagazineVersion {
+  id          String   @id @default(uuid())
+  magazineId  String
+  version     Int
+  payload     Json
+  createdById String?
+  createdAt   DateTime @default(now())
+  magazine    Magazine @relation(fields: [magazineId], references: [id], onDelete: Cascade)
+
+  @@unique([magazineId, version])
+  @@index([magazineId, createdAt])
+}
+
+model MagazineCatalogue {
+  id          String   @id @default(uuid())
+  magazineId  String
+  slug        String
+  title       String
+  description String?
+  sortOrder   Int      @default(0)
+  sourceData  Json
+  magazine    Magazine @relation(fields: [magazineId], references: [id], onDelete: Cascade)
+  sections    MagazineSection[]
+  entries     MagazineProductEntry[]
+
+  @@unique([magazineId, slug])
+  @@index([magazineId, sortOrder])
+}
+
+model MagazineSection {
+  id          String   @id @default(uuid())
+  catalogueId String
+  slug        String
+  title       String
+  description String?
+  pageStart   Int?
+  pageEnd     Int?
+  sortOrder   Int      @default(0)
+  sourceData  Json
+  catalogue   MagazineCatalogue @relation(fields: [catalogueId], references: [id], onDelete: Cascade)
+  entries     MagazineProductEntry[]
+
+  @@unique([catalogueId, slug])
+  @@index([catalogueId, sortOrder])
+}
+
+model MagazineProductEntry {
+  id          String   @id @default(uuid())
+  catalogueId String
+  sectionId   String?
+  code        String?
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  sourceData  Json
+  catalogue   MagazineCatalogue @relation(fields: [catalogueId], references: [id], onDelete: Cascade)
+  section     MagazineSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  @@index([catalogueId, sortOrder])
+  @@index([code])
+}

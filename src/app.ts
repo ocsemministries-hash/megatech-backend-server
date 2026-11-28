@@ -23,6 +23,7 @@ import { adminMediaRouter } from '@/modules/media/media.route';
 import { adminCustomerRouter } from '@/modules/customer/customer.route';
 import { initializeEventListeners } from '@/lib/events';
 import { adminAiRouter } from '@/modules/ai/ai.route';
+import { adminMagazineRouter } from '@/modules/magazine/magazine.route';
 
 const app = express();
 
@@ -77,6 +78,7 @@ app.use('/api/v1/admin/site-content', adminContentRouter());
 app.use('/api/v1/admin/media', adminMediaRouter());
 app.use('/api/v1/admin/customers', adminCustomerRouter());
 app.use('/api/v1/admin/ai', adminAiRouter());
+app.use('/api/v1/admin/magazines', adminMagazineRouter());
 
 // Health check
 app.get('/health', (_req, res) => {

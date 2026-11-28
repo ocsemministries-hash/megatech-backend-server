@@ -5,7 +5,7 @@ import { validate } from '@/middlewares/validate';
 import { buildUploadSignature } from '@/lib/storage/cloudinary';
 
 const uploadSignatureSchema = z.object({
-  folder: z.enum(['media', 'thumbnails', 'avatars', 'payments', 'documents']).default('media'),
+  folder: z.enum(['media', 'thumbnails', 'avatars', 'payments', 'documents', 'magazine-images']).default('media'),
   resourceType: z.enum(['image', 'video', 'raw', 'auto']).default('image'),
 });
 

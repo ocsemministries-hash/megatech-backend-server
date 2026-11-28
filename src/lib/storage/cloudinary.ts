@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { ENV } from '@/config/env';
 
 /** Sub-folders a browser upload may target; everything stays under CLOUDINARY_UPLOAD_FOLDER. */
-export const CLOUDINARY_UPLOAD_SUBFOLDERS = ['media', 'thumbnails', 'avatars', 'payments', 'documents'] as const;
+export const CLOUDINARY_UPLOAD_SUBFOLDERS = ['media', 'thumbnails', 'avatars', 'payments', 'documents', 'magazine-images'] as const;
 
 export type CloudinaryUploadSubfolder = (typeof CLOUDINARY_UPLOAD_SUBFOLDERS)[number];
 

@@ -22,6 +22,8 @@ export const RBAC_RESOURCES = [
   'siteContent',
   'supportRequests',
   'customers',
+  'magazines',
+  'magazineImports',
 ] as const;
 
 export type RbacResource = (typeof RBAC_RESOURCES)[number];
