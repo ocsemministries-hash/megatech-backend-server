@@ -20,7 +20,7 @@ function normalise(payload: MagazinePayload): MagazinePayload {
     ...catalogue,
     slug: catalogue.slug || slugify(catalogue.title),
     sections: (catalogue.sections ?? []).map((section, sectionIndex) => ({ ...section, slug: (section as any).slug || slugify(section.title), sortOrder: (section as any).sortOrder ?? sectionIndex })),
-    products: (catalogue.products ?? []).map((product, productIndex) => ({ ...product, sortOrder: (product as any).sortOrder ?? productIndex })),
+    products: (catalogue.products ?? []).map((product, productIndex) => ({ ...product, sectionSlug: (product as any).sectionSlug || ((catalogue.sections ?? [])[0] as any)?.slug || undefined, sortOrder: (product as any).sortOrder ?? productIndex })),
     sortOrder: (catalogue as any).sortOrder ?? catalogueIndex,
   })) };
 }

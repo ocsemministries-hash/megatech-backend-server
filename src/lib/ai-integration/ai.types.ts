@@ -27,6 +27,22 @@ export type ProductContentSuggestion = {
   technicalSpecs: string[];
 };
 
+export type MagazinePageContentInput = {
+  title: string;
+  subtitle?: string;
+  body?: string;
+  context?: string;
+  audience?: string;
+  tone?: string;
+  length?: string;
+};
+
+export type MagazinePageContentSuggestion = {
+  subtitle: string;
+  body: string;
+  imageAltText: string;
+};
+
 export type AiServiceOptions = {
   provider?: AiProviderName;
   model?: string;

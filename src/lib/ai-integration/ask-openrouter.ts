@@ -27,9 +27,20 @@ export async function askOpenRouter(options: AiTextOptions): Promise<string> {
       messages,
       ...(options.maxOutputTokens ? { max_tokens: options.maxOutputTokens } : {}),
       ...(options.temperature === undefined ? {} : { temperature: options.temperature }),
-    });
-    const text = response.choices[0]?.message?.content?.trim() ?? '';
-    if (!text) throw new AiIntegrationError('OpenRouter returned an empty response.', 'INVALID_OUTPUT');
+      ...(options.responseFormatJson ? { response_format: { type: 'json_object' as const } } : {}),
+      ...(/(deepseek|reasoning|think)/i.test(String(options.model ?? '')) ? { reasoning: { effort: 'low' } } : {}),
+    } as any);
+    const message = response.choices[0]?.message as (OpenAI.Chat.Completions.ChatCompletionMessage & { reasoning?: string; reasoning_details?: Array<{ text?: string }> }) | undefined;
+    const content = Array.isArray(message?.content)
+      ? message.content.map((part) => typeof part === 'string' ? part : ('text' in part ? part.text ?? '' : '')).join('')
+      : message?.content ?? '';
+    const reasoning = message?.reasoning ?? message?.reasoning_details?.map((part) => part.text ?? '').join('') ?? '';
+    const text = `${content || reasoning}`.trim();
+    if (!text) {
+      const choice = response.choices[0] as { finish_reason?: string; native_finish_reason?: string } | undefined;
+      const detail = [choice?.finish_reason ? `finish_reason=${choice.finish_reason}` : '', choice?.native_finish_reason ? `native_finish_reason=${choice.native_finish_reason}` : '', response.model ? `model=${response.model}` : ''].filter(Boolean).join(', ');
+      throw new AiIntegrationError(`OpenRouter returned no usable text${detail ? ` (${detail})` : ''}. Try another model or retry.`, 'INVALID_OUTPUT', detail);
+    }
     return text;
   } catch (error) {
     if (error instanceof AiIntegrationError) throw error;
