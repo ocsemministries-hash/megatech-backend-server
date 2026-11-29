@@ -2,6 +2,7 @@ import { Prisma, type Product, type ProductImport } from '@prisma/client';
 import { HttpError } from '@/lib/errors/http.error';
 import { prisma } from '@/lib/dal/base/prisma.client';
 import { ProductImportRepository } from '@/lib/dal/repositories/productImport/productImport.repository';
+import { logger } from '@/utils/logger';
 
 type CatalogRow = {
   sku?: string;
@@ -46,6 +47,20 @@ const asJson = (value: unknown): Prisma.InputJsonValue | null => {
   if (value == null) return null;
   try { JSON.stringify(value); return value as Prisma.InputJsonValue; } catch { return null; }
 };
+
+const findExistingProducts = async (products: NormalizedProduct[]): Promise<Product[]> => {
+  const skus = products.map((product) => product.sku);
+  const slugs = products.map((product) => product.slug);
+  if (skus.length === 0) return [];
+  return prisma.product.findMany({
+    where: { OR: [{ sku: { in: skus } }, { slug: { in: slugs } }] },
+  });
+};
+
+const indexExistingProducts = (rows: Product[]): { bySku: Map<string, Product>; bySlug: Map<string, Product> } => ({
+  bySku: new Map(rows.map((row) => [row.sku, row])),
+  bySlug: new Map(rows.map((row) => [row.slug, row])),
+});
 
 const normalizePayload = (payload: unknown): CatalogRow[] => {
   if (Array.isArray(payload)) return payload as CatalogRow[];
@@ -115,10 +130,12 @@ export class ProductImportUsecases {
     }
 
     let createdCount = 0; let updatedCount = 0; let skippedCount = 0;
+    const existingRows = await findExistingProducts(products);
+    const existing = indexExistingProducts(existingRows);
     for (const product of products) {
-      const existing = await prisma.product.findUnique({ where: { sku: product.sku } }) ?? await prisma.product.findUnique({ where: { slug: product.slug } });
-      if (!existing) createdCount++;
-      else if (this.isUnchanged(existing, product)) skippedCount++;
+      const row = existing.bySku.get(product.sku) ?? existing.bySlug.get(product.slug);
+      if (!row) createdCount++;
+      else if (this.isUnchanged(row, product)) skippedCount++;
       else updatedCount++;
     }
     return { products, summary: { totalRows: rows.length, createdCount, updatedCount, skippedCount, failedCount: errors.length, errors } };
@@ -136,23 +153,47 @@ export class ProductImportUsecases {
       return { importRecord: failed, summary: preview.summary };
     }
     try {
+      // A large catalogue performs several reads and writes per product. The
+      // default Prisma interactive-transaction timeout is five seconds, which
+      // is too short for hosted databases and causes larger imports to fail
+      // after doing valid work. Keep the whole apply atomic, but give it a
+      // bounded import-sized budget.
+      const existingRows = await findExistingProducts(preview.products);
+      const existing = indexExistingProducts(existingRows);
       const result = await prisma.$transaction(async (db) => {
         let createdCount = 0; let updatedCount = 0; let skippedCount = 0;
+        const categoryNames = Array.from(new Set(preview.products.map((product) => product.category)));
+        const categories = new Map<string, { id: string }>();
+        for (const categoryName of categoryNames) {
+          const categorySlug = slugify(categoryName);
+          const category = await db.productCategory.upsert({
+            where: { slug: categorySlug },
+            update: { name: categoryName },
+            create: { slug: categorySlug, name: categoryName, sortOrder: 0 },
+            select: { id: true },
+          });
+          categories.set(categoryName, category);
+        }
         for (const product of preview.products) {
-          const existing = await db.product.findUnique({ where: { sku: product.sku } }) ?? await db.product.findUnique({ where: { slug: product.slug } });
-          const categorySlug = slugify(product.category);
-          const category = await db.productCategory.findUnique({ where: { slug: categorySlug } }) ?? await db.productCategory.findUnique({ where: { name: product.category } }) ?? await db.productCategory.create({ data: { slug: categorySlug, name: product.category, sortOrder: 0 } });
-          const status = options.publish ? product.requestedStatus : existing?.status ?? 'DRAFT';
-           const data = { sku: product.sku, slug: product.slug, name: product.name, shortDescription: product.shortDescription, description: product.description, categoryId: category.id, brand: product.brand, specifications: product.specifications ?? undefined, imageUrl: product.imageUrl, imageUrls: product.images.length ? product.images : Prisma.JsonNull, externalUrl: product.externalUrl, featured: product.featured, sortOrder: product.sortOrder, status, publishedAt: status === 'PUBLISHED' ? new Date() : existing?.publishedAt ?? null, updatedById: options.adminId };
-          if (!existing) { await db.product.create({ data: { ...data, createdById: options.adminId } }); createdCount++; }
-          else if (this.isUnchanged(existing, product) && (!options.publish || existing.status === status)) skippedCount++;
-          else { await db.product.update({ where: { id: existing.id }, data }); updatedCount++; }
+          const row = existing.bySku.get(product.sku) ?? existing.bySlug.get(product.slug);
+          const category = categories.get(product.category);
+          if (!category) throw new Error(`Category could not be prepared: ${product.category}`);
+          const status = options.publish ? product.requestedStatus : row?.status ?? 'DRAFT';
+           const data = { sku: product.sku, slug: product.slug, name: product.name, shortDescription: product.shortDescription, description: product.description, categoryId: category.id, brand: product.brand, specifications: product.specifications ?? undefined, imageUrl: product.imageUrl, imageUrls: product.images.length ? product.images : Prisma.JsonNull, externalUrl: product.externalUrl, featured: product.featured, sortOrder: product.sortOrder, status, publishedAt: status === 'PUBLISHED' ? new Date() : row?.publishedAt ?? null, updatedById: options.adminId };
+          if (!row) { await db.product.create({ data: { ...data, createdById: options.adminId } }); createdCount++; }
+          else if (this.isUnchanged(row, product) && (!options.publish || row.status === status)) skippedCount++;
+          else { await db.product.update({ where: { id: row.id }, data }); updatedCount++; }
         }
         return { createdCount, updatedCount, skippedCount };
-      });
+      }, { maxWait: 15_000, timeout: 120_000 });
       const completed = await this.imports.setStatus(importRecord.id, 'COMPLETED', result);
       return { importRecord: completed, summary: { ...preview.summary, ...result } };
     } catch (error) {
+      logger.error('[product-import] apply failed', {
+        filename: options.filename,
+        cause: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
       const failed = await this.imports.setStatus(importRecord.id, 'FAILED', { errors: [{ error: error instanceof Error ? error.message : 'Import failed' }] as Prisma.InputJsonValue });
       throw Object.assign(new Error('Product import failed'), { cause: error, importRecord: failed });
     }
