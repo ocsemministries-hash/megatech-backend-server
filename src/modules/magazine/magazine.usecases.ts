@@ -47,7 +47,7 @@ export class MagazineUsecases {
       await this.replaceChildren(tx, magazine.id, data);
       await tx.magazineVersion.create({ data: { magazineId: magazine.id, version: 1, payload: json(data), createdById: adminId } });
       return magazine.id;
-    });
+    }, { maxWait: 15_000, timeout: 120_000 });
   }
 
   async save(id: string, input: UpdateMagazineDto, adminId: string) {
@@ -59,7 +59,7 @@ export class MagazineUsecases {
       await this.replaceChildren(tx, id, data);
       await tx.magazineVersion.create({ data: { magazineId: id, version: updated.currentVersion, payload: json(data), createdById: adminId } });
       return updated.id;
-    });
+    }, { maxWait: 15_000, timeout: 120_000 });
   }
 
   async export(id: string, catalogueSlug?: string) {
@@ -85,9 +85,23 @@ export class MagazineUsecases {
         const row = await tx.magazineSection.create({ data: { catalogueId: created.id, slug: section.slug || slugify(section.title), title: section.title, description: section.description ?? null, pageStart: section.pageStart ?? null, pageEnd: section.pageEnd ?? null, sortOrder: section.sortOrder ?? sectionIndex, sourceData: json(section) } });
         sectionIds.set(section.slug || slugify(section.title), row.id);
       }
-      for (const [productIndex, product] of ((catalogue.products ?? []) as any[]).entries()) {
-        const sectionId = product.sectionSlug ? sectionIds.get(product.sectionSlug) : (sectionIds.values().next().value ?? null);
-        await tx.magazineProductEntry.create({ data: { catalogueId: created.id, sectionId, code: product.code ?? product.sku ?? null, name: product.name, description: product.description ?? null, sortOrder: product.sortOrder ?? productIndex, sourceData: json(product) } });
+      const products = (catalogue.products ?? []) as any[];
+      if (products.length > 0) {
+        const defaultSectionId = sectionIds.values().next().value ?? null;
+        // Product entries have no generated IDs that need to be reused while
+        // importing. Write them in one batch instead of keeping the database
+        // transaction open for one network round-trip per product.
+        await tx.magazineProductEntry.createMany({
+          data: products.map((product, productIndex) => ({
+            catalogueId: created.id,
+            sectionId: product.sectionSlug ? sectionIds.get(product.sectionSlug) ?? null : defaultSectionId,
+            code: product.code ?? product.sku ?? null,
+            name: product.name,
+            description: product.description ?? null,
+            sortOrder: product.sortOrder ?? productIndex,
+            sourceData: json(product),
+          })),
+        });
       }
     }
   }
