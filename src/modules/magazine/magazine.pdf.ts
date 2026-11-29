@@ -15,7 +15,10 @@ const findLogo = (): string | null => logoCandidates.find((candidate) => fs.exis
 const textValue = (value: unknown): string => String(value ?? '').replace(/Extracted catalogue section from pages?[^.]*\.?/gi, '').replace(/[\r\n]+/g, ' ').trim();
 
 export const buildMagazinePdf = (payload: PdfPayload): Promise<Buffer> => new Promise(async (resolve, reject) => {
-  const doc = new PDFDocument({ size: 'A4', margins: { top: 56, right: 48, bottom: 62, left: 48 }, bufferPages: true, info: { Title: textValue(payload.magazine?.title) || 'MegaTech Product Catalogue', Author: 'MegaTech Power Initiative', Subject: 'Technical training product catalogue' } });
+  // Reserve the lower band for the footer logo, website, page number, and
+  // indigo footer strip. PDFKit also uses this bottom margin for automatic
+  // paragraph pagination, preventing long text from entering the footer zone.
+  const doc = new PDFDocument({ size: 'A4', margins: { top: 56, right: 48, bottom: 125, left: 48 }, bufferPages: true, info: { Title: textValue(payload.magazine?.title) || 'MegaTech Product Catalogue', Author: 'MegaTech Power Initiative', Subject: 'Technical training product catalogue' } });
   const chunks: Buffer[] = [];
   const logo = findLogo();
   doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -26,15 +29,19 @@ export const buildMagazinePdf = (payload: PdfPayload): Promise<Buffer> => new Pr
     // Keep footer text inside PDFKit's bottom margin so it cannot trigger an
     // automatic page break while the buffered pages are being annotated.
     const y = doc.page.height - 78;
+    const originalBottomMargin = doc.page.margins.bottom;
+    doc.page.margins.bottom = 0;
     doc.save().rect(0, doc.page.height - 8, doc.page.width, 8).fillColor('#3730a3').fill();
     doc.strokeColor('#dbe3ef').lineWidth(0.6).moveTo(48, y - 9).lineTo(doc.page.width - 48, y - 9).stroke();
     if (logo) doc.image(logo, 48, y, { fit: [22, 22] });
     doc.fontSize(7).fillColor('#64748b').text('MegaTech Power Initiative | ' + siteUrl, 78, y + 6, { lineBreak: false });
     doc.text(`Page ${pageNumber}`, doc.page.width - 100, y + 6, { width: 52, align: 'right', lineBreak: false });
     doc.restore();
+    doc.page.margins.bottom = originalBottomMargin;
   };
   const nextPage = () => { doc.addPage(); doc.y = 56; };
-  const ensure = (height = 48) => { if (doc.y + height > doc.page.height - 70) nextPage(); };
+  const contentBottom = doc.page.height - 135;
+  const ensure = (height = 48) => { if (doc.y + height > contentBottom) nextPage(); };
   const heading = (value: string, size = 18) => { ensure(size + 30); doc.font('Helvetica-Bold').fontSize(size).fillColor('#0f172a').text(value, { width: 499, lineGap: 2 }); doc.moveDown(0.35); };
   const paragraph = (value: unknown, size = 9.5) => { const text = textValue(value); if (!text) return; ensure(40); doc.font('Helvetica').fontSize(size).fillColor('#475569').text(text, { width: 499, lineGap: 3 }); doc.moveDown(0.35); };
   const label = (key: string, value: unknown) => { if (value === undefined || value === null || value === '') return; ensure(24); doc.font('Helvetica-Bold').fontSize(8).fillColor('#334155').text(`${key}: `, { continued: true }); doc.font('Helvetica').fontSize(8).fillColor('#475569').text(textValue(value), { width: 420 }); };
