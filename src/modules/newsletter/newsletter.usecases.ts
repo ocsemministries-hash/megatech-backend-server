@@ -2,6 +2,8 @@ import { logger } from '@/utils/logger';
 import { escapeHtml } from '@/utils/escapeHtml';
 import { SubscriberRepository } from '@/lib/dal/repositories/subscriber/subscriber.repository';
 import type { SubscribeDto } from './validation.schema';
+import { ENV } from '@/config/env';
+import { sendMail } from '@/lib/mailer/mailer';
 
 interface Submitter {
   id: string;
@@ -42,6 +44,7 @@ export class NewsletterUsecases {
       userId: submitter?.id ?? null,
     });
     logger.info(`[newsletter] new ${row.source} subscriber ${row.id}`);
+    for (const adminEmail of ENV.ADMIN_MAILS) void sendMail({ to: adminEmail, subject: `New newsletter subscriber: ${email}`, template: 'adminNotificationMailTemp', data: ['New newsletter subscriber', `${name || email} joined the MegaTech mailing list.`, `Email: ${email}\nName: ${name || 'Not provided'}\nSource: ${submitter ? 'Customer account' : 'Public website'}`] });
     return row;
   }
 
