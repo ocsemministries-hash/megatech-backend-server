@@ -1,4 +1,4 @@
-import type { User } from '@prisma/client';
+import type { User } from "@prisma/client";
 
 export interface RegisterInput {
   firstName: string;
@@ -22,7 +22,7 @@ export interface VerifyOtpInput {
   otp: string;
 }
 
-export type OtpPurpose = 'verify_email' | 'login';
+export type OtpPurpose = "verify_email" | "login";
 
 export interface ResendOtpInput {
   email: string;

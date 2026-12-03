@@ -1,4 +1,8 @@
-import type { CampaignStatus, SubscriberStatus, SubmissionSource } from '@prisma/client';
+import type {
+  CampaignStatus,
+  SubscriberStatus,
+  SubmissionSource,
+} from "@prisma/client";
 
 /** Upsert payload for a public newsletter signup. */
 export interface UpsertSubscriberInput {

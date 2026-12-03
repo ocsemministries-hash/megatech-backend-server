@@ -5,7 +5,7 @@ import type {
   QuotationStatus,
   SiteContentStatus,
   SupportRequestStatus,
-} from '@prisma/client';
+} from "@prisma/client";
 
 /** Public product fields intentionally contain no price or checkout inventory. */
 export type PublicProduct = {

@@ -1,5 +1,5 @@
-import type { RoleName } from '@prisma/client';
-import type { RbacAction, RbacResource } from '@/lib/security/rbac.constants';
+import type { RoleName } from "@prisma/client";
+import type { RbacAction, RbacResource } from "@/lib/security/rbac.constants";
 
 export interface RbacResourcesResult {
   resources: readonly RbacResource[];

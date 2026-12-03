@@ -1,4 +1,8 @@
-import type { Prisma, SupportPriority, SupportRequestStatus } from '@prisma/client';
+import type {
+  Prisma,
+  SupportPriority,
+  SupportRequestStatus,
+} from "@prisma/client";
 
 export interface SupportRequestListParams {
   page?: number;

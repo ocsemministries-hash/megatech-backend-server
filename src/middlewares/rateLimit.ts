@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit from "express-rate-limit";
 
 /**
  * Tight per-route limiters for credential-bearing auth endpoints.
@@ -10,7 +10,10 @@ export const loginLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: 'Too many attempts, please try again later.' },
+  message: {
+    success: false,
+    error: "Too many attempts, please try again later.",
+  },
 });
 
 export const otpLimiter = rateLimit({
@@ -18,7 +21,10 @@ export const otpLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: 'Too many attempts, please try again later.' },
+  message: {
+    success: false,
+    error: "Too many attempts, please try again later.",
+  },
 });
 
 export const refreshLimiter = rateLimit({
@@ -26,7 +32,10 @@ export const refreshLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: 'Too many attempts, please try again later.' },
+  message: {
+    success: false,
+    error: "Too many attempts, please try again later.",
+  },
 });
 
 /**
@@ -38,5 +47,8 @@ export const submissionLimiter = rateLimit({
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: 'Too many submissions, please try again later.' },
+  message: {
+    success: false,
+    error: "Too many submissions, please try again later.",
+  },
 });

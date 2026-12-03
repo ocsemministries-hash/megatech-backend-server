@@ -1,6 +1,6 @@
-import type { NextFunction, Request, Response } from 'express';
-import { verifyUserAccessToken } from '@/utils/jwt';
-import { USER_ACCESS_COOKIE } from '@/utils/cookies';
+import type { NextFunction, Request, Response } from "express";
+import { verifyUserAccessToken } from "@/utils/jwt";
+import { USER_ACCESS_COOKIE } from "@/utils/cookies";
 
 /**
  * Attaches req.user when a valid partner-user credential is present, and
@@ -8,8 +8,14 @@ import { USER_ACCESS_COOKIE } from '@/utils/cookies';
  * anonymous visitors (source PUBLIC) and signed-in users (source USER)
  * share one route.
  */
-export const optionalUser = (req: Request, _res: Response, next: NextFunction): void => {
-  const token = (req.cookies?.[USER_ACCESS_COOKIE] as string | undefined) ?? extractBearer(req);
+export const optionalUser = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void => {
+  const token =
+    (req.cookies?.[USER_ACCESS_COOKIE] as string | undefined) ??
+    extractBearer(req);
   if (!token) {
     next();
     return;
@@ -20,8 +26,8 @@ export const optionalUser = (req: Request, _res: Response, next: NextFunction): 
     req.user = {
       id: payload.sub,
       email: payload.email,
-      firstName: '',
-      lastName: '',
+      firstName: "",
+      lastName: "",
     };
   }
   next();
@@ -29,6 +35,6 @@ export const optionalUser = (req: Request, _res: Response, next: NextFunction): 
 
 const extractBearer = (req: Request): string | undefined => {
   const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) return undefined;
-  return header.slice('Bearer '.length).trim() || undefined;
+  if (!header?.startsWith("Bearer ")) return undefined;
+  return header.slice("Bearer ".length).trim() || undefined;
 };

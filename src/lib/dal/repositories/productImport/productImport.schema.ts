@@ -1,4 +1,4 @@
-import type { Prisma, ProductImportStatus } from '@prisma/client';
+import type { Prisma, ProductImportStatus } from "@prisma/client";
 
 export interface ProductImportListParams {
   page?: number;

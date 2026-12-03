@@ -1,5 +1,5 @@
-import type { Product } from '@prisma/client';
-import type { ProductWithCategory } from '@/lib/dal/repositories/product/product.repository';
+import type { Product } from "@prisma/client";
+import type { ProductWithCategory } from "@/lib/dal/repositories/product/product.repository";
 
 export const toPublicProductDto = (product: ProductWithCategory) => ({
   id: product.id,
@@ -8,7 +8,11 @@ export const toPublicProductDto = (product: ProductWithCategory) => ({
   name: product.name,
   shortDescription: product.shortDescription,
   description: product.description,
-  category: { id: product.category.id, slug: product.category.slug, name: product.category.name },
+  category: {
+    id: product.category.id,
+    slug: product.category.slug,
+    name: product.category.name,
+  },
   categoryId: product.category.id,
   categorySlug: product.category.slug,
   brand: product.brand,
@@ -19,9 +23,18 @@ export const toPublicProductDto = (product: ProductWithCategory) => ({
   featured: product.featured,
 });
 
-const normaliseProductImages = (value: unknown, legacyImage: string | null): string[] => {
-  const images = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.length > 0) : [];
-  return Array.from(new Set([...images, ...(legacyImage ? [legacyImage] : [])]));
+const normaliseProductImages = (
+  value: unknown,
+  legacyImage: string | null,
+): string[] => {
+  const images = Array.isArray(value)
+    ? value.filter(
+        (item): item is string => typeof item === "string" && item.length > 0,
+      )
+    : [];
+  return Array.from(
+    new Set([...images, ...(legacyImage ? [legacyImage] : [])]),
+  );
 };
 
 export const toAdminProductDto = (product: ProductWithCategory) => ({

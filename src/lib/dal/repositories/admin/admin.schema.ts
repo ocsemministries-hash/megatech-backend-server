@@ -1,4 +1,4 @@
-import type { AdminStatus, RoleName } from '@prisma/client';
+import type { AdminStatus, RoleName } from "@prisma/client";
 
 export interface CreateAdminInput {
   firstName: string;

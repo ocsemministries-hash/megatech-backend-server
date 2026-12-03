@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
+import type { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
 
 export interface OrderListParams {
   page?: number;

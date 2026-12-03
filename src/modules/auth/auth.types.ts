@@ -1,5 +1,5 @@
-import type { AdminStatus, RoleName, TokenType } from '@prisma/client';
-import type { AdminWithPermissions } from '@/lib/security/principal';
+import type { AdminStatus, RoleName, TokenType } from "@prisma/client";
+import type { AdminWithPermissions } from "@/lib/security/principal";
 
 export interface RegisterInput {
   firstName: string;
@@ -23,7 +23,7 @@ export interface VerifyOtpInput {
   otp: string;
 }
 
-export type OtpPurpose = 'verify_email' | 'login';
+export type OtpPurpose = "verify_email" | "login";
 
 export interface ResendOtpInput {
   email: string;

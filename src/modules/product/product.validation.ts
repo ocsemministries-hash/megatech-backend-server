@@ -1,6 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-const booleanQuery = z.enum(['true', 'false']).transform((value) => value === 'true');
+const booleanQuery = z
+  .enum(["true", "false"])
+  .transform((value) => value === "true");
 
 export const productListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -12,12 +14,17 @@ export const productListQuerySchema = z.object({
 });
 
 export const adminProductListQuerySchema = productListQuerySchema.extend({
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(),
 });
 
 const productWriteFields = {
   sku: z.string().trim().min(1).max(80),
-  slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(160)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().trim().min(1).max(240),
   shortDescription: z.string().trim().max(500).nullable().optional(),
   description: z.string().trim().max(10_000).nullable().optional(),
@@ -33,11 +40,11 @@ const productWriteFields = {
 
 export const createProductSchema = z.object(productWriteFields);
 export const updateProductSchema = createProductSchema.partial().extend({
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(),
 });
 
 export const importProductsSchema = z.object({
-  filename: z.string().trim().min(1).max(255).default('catalog.json'),
+  filename: z.string().trim().min(1).max(255).default("catalog.json"),
   payload: z.unknown(),
   apply: z.boolean().default(false),
   publish: z.boolean().default(false),

@@ -1,4 +1,4 @@
-import type { RoleName } from '@prisma/client';
+import type { RoleName } from "@prisma/client";
 
 export interface CreateRoleInput {
   name: RoleName;

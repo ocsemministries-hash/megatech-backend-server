@@ -1,4 +1,8 @@
-import type { ListParams, ModelDelegate, WhereId } from './base.repository.types';
+import type {
+  ListParams,
+  ModelDelegate,
+  WhereId,
+} from "./base.repository.types";
 
 export abstract class BaseRepository<
   TModel extends { id: string },
@@ -12,7 +16,9 @@ export abstract class BaseRepository<
   }
 
   async findFirst(where: Record<string, unknown>): Promise<TModel | null> {
-    return this.delegate.findUnique({ where } as { where: Record<string, unknown> });
+    return this.delegate.findUnique({ where } as {
+      where: Record<string, unknown>;
+    });
   }
 
   async findMany(params: ListParams = {}): Promise<TModel[]> {
@@ -30,7 +36,10 @@ export abstract class BaseRepository<
     });
   }
 
-  async updateMany(where: Record<string, unknown>, data: Partial<TUpdate>): Promise<number> {
+  async updateMany(
+    where: Record<string, unknown>,
+    data: Partial<TUpdate>,
+  ): Promise<number> {
     const result = await this.delegate.updateMany({ where, data });
     return result.count;
   }

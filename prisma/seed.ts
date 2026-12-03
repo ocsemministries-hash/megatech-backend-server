@@ -1,28 +1,32 @@
-import { RBAC_ACTIONS, SYSTEM_ROLES, permissionKey } from '../src/lib/security/rbac.constants';
-import { syncPermissions } from '../src/lib/security/rbac.sync';
-import { prisma } from '../src/lib/dal/base/prisma.client';
+import {
+  RBAC_ACTIONS,
+  SYSTEM_ROLES,
+  permissionKey,
+} from "../src/lib/security/rbac.constants";
+import { syncPermissions } from "../src/lib/security/rbac.sync";
+import { prisma } from "../src/lib/dal/base/prisma.client";
 
 /** Default grants for the baseline resources (add-only, idempotent). */
 const DEFAULT_GRANTS: Record<string, readonly string[]> = {
   ADMIN: RBAC_ACTIONS as unknown as string[],
-  EDITOR: ['view', 'create', 'update'],
-  VIEWER: ['view'],
+  EDITOR: ["view", "create", "update"],
+  VIEWER: ["view"],
 };
 
 const GRANTED_RESOURCES = [
-  'admins',
-  'roles',
-  'accounts',
-  'profile',
-  'audit',
-  'subscribers',
-  'products',
-  'quotes',
-  'quotations',
-  'orders',
-  'siteContent',
-  'supportRequests',
-  'customers',
+  "admins",
+  "roles",
+  "accounts",
+  "profile",
+  "audit",
+  "subscribers",
+  "products",
+  "quotes",
+  "quotations",
+  "orders",
+  "siteContent",
+  "supportRequests",
+  "customers",
 ] as const;
 
 /**
@@ -32,7 +36,11 @@ const GRANTED_RESOURCES = [
  */
 export async function seedDefaultGrants(): Promise<number> {
   const roles = await prisma.role.findMany({
-    where: { name: { in: Object.keys(DEFAULT_GRANTS) as ('ADMIN' | 'EDITOR' | 'VIEWER')[] } },
+    where: {
+      name: {
+        in: Object.keys(DEFAULT_GRANTS) as ("ADMIN" | "EDITOR" | "VIEWER")[],
+      },
+    },
     select: { id: true, name: true },
   });
   const roleIdByName = new Map(roles.map((role) => [role.name, role.id]));
@@ -50,20 +58,26 @@ export async function seedDefaultGrants(): Promise<number> {
 
   // Dashboard is read-only for every non-super role, so it only gets `view`.
   for (const roleId of roleIdByName.values()) {
-    data.push({ roleId, permissionId: permissionKey('dashboard', 'view') });
+    data.push({ roleId, permissionId: permissionKey("dashboard", "view") });
   }
 
   // Product imports are deliberately limited to admins; they are not part of
   // the normal editor/viewer catalog workflow.
-  const adminRoleId = roleIdByName.get('ADMIN');
+  const adminRoleId = roleIdByName.get("ADMIN");
   if (adminRoleId) {
-    for (const action of ['view', 'create'] as const) {
-      data.push({ roleId: adminRoleId, permissionId: permissionKey('productImports', action) });
+    for (const action of ["view", "create"] as const) {
+      data.push({
+        roleId: adminRoleId,
+        permissionId: permissionKey("productImports", action),
+      });
     }
   }
 
   if (data.length === 0) return 0;
-  const result = await prisma.rolePermission.createMany({ data, skipDuplicates: true });
+  const result = await prisma.rolePermission.createMany({
+    data,
+    skipDuplicates: true,
+  });
   return result.count;
 }
 
@@ -83,14 +97,14 @@ async function seedRoles() {
       },
     });
   }
-  console.log(`Roles seeded: ${ROLES.map(r=>r.name).join(', ')}`);
+  console.log(`Roles seeded: ${ROLES.map((r) => r.name).join(", ")}`);
 }
 
 async function main() {
   await seedRoles();
   const result = await syncPermissions();
   console.log(
-    `Permission sync: ${result.total} total, ${result.added} added, ${result.skipped} already present.`
+    `Permission sync: ${result.total} total, ${result.added} added, ${result.skipped} already present.`,
   );
   const grants = await seedDefaultGrants();
   console.log(`Role grants: ${grants} role-permission row(s) ensured.`);
@@ -98,12 +112,12 @@ async function main() {
 
 main()
   .then(async () => {
-    const { prisma } = await import('../src/lib/dal/base/prisma.client');
+    const { prisma } = await import("../src/lib/dal/base/prisma.client");
     await prisma.$disconnect();
   })
   .catch(async (error) => {
     console.error(error);
-    const { prisma } = await import('../src/lib/dal/base/prisma.client');
+    const { prisma } = await import("../src/lib/dal/base/prisma.client");
     await prisma.$disconnect();
     process.exit(1);
   });

@@ -1,5 +1,5 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import type { z } from 'zod';
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import type { z } from "zod";
 
 /** Parses and validates req.query against a zod schema, replacing it with the result. */
 export const validateQuery =
@@ -10,13 +10,15 @@ export const validateQuery =
       const firstIssue = parsed.error.issues[0];
       res.status(400).json({
         success: false,
-        error: firstIssue ? `${firstIssue.path.join('.') || 'query'}: ${firstIssue.message}` : 'Invalid query',
+        error: firstIssue
+          ? `${firstIssue.path.join(".") || "query"}: ${firstIssue.message}`
+          : "Invalid query",
       });
       return;
     }
     // Express 5 exposes `req.query` as a getter-only property, so a plain
     // assignment throws in strict mode; redefine it on the instance instead.
-    Object.defineProperty(req, 'query', {
+    Object.defineProperty(req, "query", {
       value: parsed.data,
       writable: true,
       enumerable: true,

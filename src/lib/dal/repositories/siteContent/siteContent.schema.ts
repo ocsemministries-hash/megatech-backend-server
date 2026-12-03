@@ -1,4 +1,4 @@
-import type { Prisma, SiteContentStatus } from '@prisma/client';
+import type { Prisma, SiteContentStatus } from "@prisma/client";
 
 export interface SiteContentListParams {
   page?: number;

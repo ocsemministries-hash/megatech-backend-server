@@ -97,35 +97,35 @@ npm install
 
 Copy the `.env.example` values into a `.env` file at the project root:
 
-| Variable                | Required | Default                 | Description                                                        |
-| ----------------------- | -------- | ----------------------- | ------------------------------------------------------------------ |
-| `PORT`                  | No       | `4900`                  | Port the server listens on                                         |
-| `NODE_ENV`              | No       | `development`           | `development`, `test`, or `production`                             |
-| `CORS_ORIGIN`           | No       | `http://localhost:2274,http://localhost:2384` | Comma-separated list of allowed CORS origins                       |
-| `DATABASE_URL`          | Yes      | —                       | PostgreSQL connection string used by Prisma                        |
-| `DIRECT_URL`            | Yes      | —                       | Direct (non-pooled) PostgreSQL URL                                 |
-| `ADMIN_MAILS`           | Yes      | —                       | Comma-separated admin emails: bootstrap gate **and** notification recipients |
-| `JWT_ACCESS_SECRET`     | Yes      | `dev-access-secret`     | Signs access tokens                                                |
-| `JWT_REFRESH_SECRET`    | Yes      | `dev-refresh-secret`    | Signs refresh tokens                                               |
-| `ACCESS_TOKEN_TTL`      | No       | `15m`                   | Access token lifetime                                              |
-| `REFRESH_TOKEN_TTL_DAYS`| No       | `7`                     | Refresh token lifetime in days                                     |
-| `OTP_TTL_MINUTES`       | No       | `10`                    | OTP validity window                                                |
-| `OTP_MAX_ATTEMPTS`      | No       | `5`                     | Failed OTP attempts before invalidation                            |
-| `INVITE_TTL_HOURS`      | No       | `72`                    | Admin invite link validity                                         |
-| `COOKIE_SECURE`         | No       | prod: `true`            | Force the `Secure` cookie flag                                     |
-| `COOKIE_DOMAIN`         | No       | —                       | Cookie domain                                                      |
-| `ADMIN_WEB_URL`         | No       | `http://localhost:2384` | Admin app origin, used in invite/verify links                      |
-| `FRONTEND_WEB_URL`      | No       | `http://localhost:2274` | Web app origin, used in welcome and payment-return links           |
-| `GOOGLE_CLIENT_ID`      | No       | —                       | Google client id used to verify GIS ID tokens                      |
-| `EMAIL_DELIVERY_MODE`   | No       | `HYBRID_FALLBACK`       | `REST`, `SMTP` or `HYBRID_FALLBACK` (REST first, SMTP fallback)    |
-| `MAILTRAP_API_TOKEN`    | No       | —                       | Mailtrap Email Sending API token                                   |
-| `MAILTRAP_API_URL`      | No       | Mailtrap send endpoint  | REST transport endpoint                                            |
-| `SMTP_HOST`             | No       | —                       | Blank → emails are logged only (`[mailer:dry-run]`)               |
-| `SMTP_PORT`             | No       | `587`                   | SMTP port                                                          |
-| `SMTP_USER` / `SMTP_PASS` | No     | —                       | SMTP credentials                                                   |
-| `MAIL_FROM`             | No       | `Megatech <no-reply@megatech.org>` | From header for outbound mail       |
-| `PAYSTACK_SECRET_KEY`   | No       | —                       | Paystack secret key — payment endpoints return 503 when unset      |
-| `CLOUDINARY_*`          | No       | —                       | Cloudinary cloud name/key/secret + upload folder for signed uploads |
+| Variable                  | Required | Default                                       | Description                                                                  |
+| ------------------------- | -------- | --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `PORT`                    | No       | `4900`                                        | Port the server listens on                                                   |
+| `NODE_ENV`                | No       | `development`                                 | `development`, `test`, or `production`                                       |
+| `CORS_ORIGIN`             | No       | `http://localhost:2274,http://localhost:2384` | Comma-separated list of allowed CORS origins                                 |
+| `DATABASE_URL`            | Yes      | —                                             | PostgreSQL connection string used by Prisma                                  |
+| `DIRECT_URL`              | Yes      | —                                             | Direct (non-pooled) PostgreSQL URL                                           |
+| `ADMIN_MAILS`             | Yes      | —                                             | Comma-separated admin emails: bootstrap gate **and** notification recipients |
+| `JWT_ACCESS_SECRET`       | Yes      | `dev-access-secret`                           | Signs access tokens                                                          |
+| `JWT_REFRESH_SECRET`      | Yes      | `dev-refresh-secret`                          | Signs refresh tokens                                                         |
+| `ACCESS_TOKEN_TTL`        | No       | `15m`                                         | Access token lifetime                                                        |
+| `REFRESH_TOKEN_TTL_DAYS`  | No       | `7`                                           | Refresh token lifetime in days                                               |
+| `OTP_TTL_MINUTES`         | No       | `10`                                          | OTP validity window                                                          |
+| `OTP_MAX_ATTEMPTS`        | No       | `5`                                           | Failed OTP attempts before invalidation                                      |
+| `INVITE_TTL_HOURS`        | No       | `72`                                          | Admin invite link validity                                                   |
+| `COOKIE_SECURE`           | No       | prod: `true`                                  | Force the `Secure` cookie flag                                               |
+| `COOKIE_DOMAIN`           | No       | —                                             | Cookie domain                                                                |
+| `ADMIN_WEB_URL`           | No       | `http://localhost:2384`                       | Admin app origin, used in invite/verify links                                |
+| `FRONTEND_WEB_URL`        | No       | `http://localhost:2274`                       | Web app origin, used in welcome and payment-return links                     |
+| `GOOGLE_CLIENT_ID`        | No       | —                                             | Google client id used to verify GIS ID tokens                                |
+| `EMAIL_DELIVERY_MODE`     | No       | `HYBRID_FALLBACK`                             | `REST`, `SMTP` or `HYBRID_FALLBACK` (REST first, SMTP fallback)              |
+| `MAILTRAP_API_TOKEN`      | No       | —                                             | Mailtrap Email Sending API token                                             |
+| `MAILTRAP_API_URL`        | No       | Mailtrap send endpoint                        | REST transport endpoint                                                      |
+| `SMTP_HOST`               | No       | —                                             | Blank → emails are logged only (`[mailer:dry-run]`)                          |
+| `SMTP_PORT`               | No       | `587`                                         | SMTP port                                                                    |
+| `SMTP_USER` / `SMTP_PASS` | No       | —                                             | SMTP credentials                                                             |
+| `MAIL_FROM`               | No       | `Megatech <no-reply@megatech.org>`            | From header for outbound mail                                                |
+| `PAYSTACK_SECRET_KEY`     | No       | —                                             | Paystack secret key — payment endpoints return 503 when unset                |
+| `CLOUDINARY_*`            | No       | —                                             | Cloudinary cloud name/key/secret + upload folder for signed uploads          |
 
 > **`SMTP_HOST` blank means no email is delivered.** `sendMail()` resolves with
 > `delivered: false` and logs a `[mailer:dry-run]` line instead of throwing, so
@@ -180,14 +180,14 @@ health check at `GET /health`.
 
 All application routes are mounted under `/api/v1`:
 
-| Mount                       | Auth                 | Purpose                                        |
-| --------------------------- | -------------------- | ---------------------------------------------- |
-| `/api/v1/admin/auth`        | Mixed                | Admin register, verify email/OTP, login (MFA), refresh, logout, me, change password, forgot/reset password |
-| `/api/v1/admin`             | Bearer + RBAC        | Admin CRUD, invite acceptance, subscribers, newsletter campaigns, dashboard summary |
-| `/api/v1/admin` (rbac)      | Bearer + RBAC        | Roles and permission matrix management         |
-| `/api/v1/auth`              | Mixed                | End-user register, verify email, login (MFA + Google), refresh, logout, me |
-| `/api/v1/newsletter`        | Public               | Mailing-list subscribe / unsubscribe          |
-| `/api/v1/payments`          | Public / signature   | Paystack transaction initialise + webhook     |
+| Mount                  | Auth               | Purpose                                                                                                    |
+| ---------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `/api/v1/admin/auth`   | Mixed              | Admin register, verify email/OTP, login (MFA), refresh, logout, me, change password, forgot/reset password |
+| `/api/v1/admin`        | Bearer + RBAC      | Admin CRUD, invite acceptance, subscribers, newsletter campaigns, dashboard summary                        |
+| `/api/v1/admin` (rbac) | Bearer + RBAC      | Roles and permission matrix management                                                                     |
+| `/api/v1/auth`         | Mixed              | End-user register, verify email, login (MFA + Google), refresh, logout, me                                 |
+| `/api/v1/newsletter`   | Public             | Mailing-list subscribe / unsubscribe                                                                       |
+| `/api/v1/payments`     | Public / signature | Paystack transaction initialise + webhook                                                                  |
 
 `GET /`, `GET /docs`, `GET /docs-json` and `GET /health` are mounted outside the
 `/api/v1` prefix.
@@ -208,9 +208,9 @@ instead of throwing, so a mail outage cannot fail a signup or invite.
 
 Two public endpoints back the admin panel's "forgot password" screen:
 
-| Method | Path                            | Notes |
-| ------ | ------------------------------- | ----- |
-| POST   | `/api/v1/admin/auth/forgot-password` | Emails a `RESET_PASSWORD` OTP. Always returns the same generic acknowledgement, so it cannot be used to enumerate admin emails. |
+| Method | Path                                 | Notes                                                                                                                                                             |
+| ------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/admin/auth/forgot-password` | Emails a `RESET_PASSWORD` OTP. Always returns the same generic acknowledgement, so it cannot be used to enumerate admin emails.                                   |
 | POST   | `/api/v1/admin/auth/reset-password`  | Verifies the OTP, stores the new password hash, and consumes every outstanding `REFRESH` token so sessions minted with the old password can no longer be renewed. |
 
 The emailed code follows the same single-active/expiry/attempt-limit rules as
@@ -254,7 +254,7 @@ Create `src/modules/<module>/` with the standard files (`route`, `controller`,
 
 ```ts
 // src/app.ts
-app.use('/api/v1/<module>', myRouter());
+app.use("/api/v1/<module>", myRouter());
 ```
 
 Register new OpenAPI paths/schemas in the module's `doc/*.docs.ts` (aggregated by

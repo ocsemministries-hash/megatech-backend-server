@@ -1,8 +1,12 @@
-import nodemailer from 'nodemailer';
-import { ENV } from '@/config/env';
-import { logger } from '@/utils/logger';
-import { renderTemplate } from '../render';
-import type { IMailProvider, MailProviderResult, SendEmailPayload } from '../types';
+import nodemailer from "nodemailer";
+import { ENV } from "@/config/env";
+import { logger } from "@/utils/logger";
+import { renderTemplate } from "../render";
+import type {
+  IMailProvider,
+  MailProviderResult,
+  SendEmailPayload,
+} from "../types";
 
 /**
  * Minimal structural view of the Nodemailer surface this provider uses.
@@ -40,7 +44,7 @@ export interface SmtpProviderConfig {
 
 export const smtpConfigFromEnv = (): SmtpProviderConfig => ({
   host: ENV.SMTP_HOST,
-  port: Number(ENV.SMTP_PORT) || (ENV.NODE_ENV === 'production' ? 465 : 587),
+  port: Number(ENV.SMTP_PORT) || (ENV.NODE_ENV === "production" ? 465 : 587),
   user: ENV.SMTP_USER,
   pass: ENV.SMTP_PASS,
   from: ENV.MAIL_FROM,
@@ -49,7 +53,7 @@ export const smtpConfigFromEnv = (): SmtpProviderConfig => ({
 /** Turns any thrown value into a loggable description without losing detail. */
 const describeError = (error: unknown): string => {
   if (error instanceof Error) return error.message;
-  if (typeof error === 'string') return error;
+  if (typeof error === "string") return error;
   try {
     return JSON.stringify(error);
   } catch {
@@ -66,11 +70,13 @@ const describeError = (error: unknown): string => {
  * `MailProviderResult` rather than thrown.
  */
 export class SmtpProvider implements IMailProvider {
-  public readonly name = 'SMTP' as const;
+  public readonly name = "SMTP" as const;
 
   private transporter: SmtpTransporter | null = null;
 
-  constructor(private readonly config: SmtpProviderConfig = smtpConfigFromEnv()) {}
+  constructor(
+    private readonly config: SmtpProviderConfig = smtpConfigFromEnv(),
+  ) {}
 
   public isConfigured(): boolean {
     if (this.config.transporterFactory) return true;
@@ -86,7 +92,9 @@ export class SmtpProvider implements IMailProvider {
         host: this.config.host,
         port: this.config.port,
         secure: this.config.port === 465,
-        auth: this.config.user ? { user: this.config.user, pass: this.config.pass } : undefined,
+        auth: this.config.user
+          ? { user: this.config.user, pass: this.config.pass }
+          : undefined,
         tls: {
           // Do not fail on invalid / self-signed certs in local dev
           family: 4,
@@ -103,7 +111,9 @@ export class SmtpProvider implements IMailProvider {
         return {
           success: false,
           provider: this.name,
-          error: new Error('SMTP transport is not configured (SMTP_HOST missing)'),
+          error: new Error(
+            "SMTP transport is not configured (SMTP_HOST missing)",
+          ),
         };
       }
 
@@ -116,8 +126,11 @@ export class SmtpProvider implements IMailProvider {
         cc: payload.cc,
       });
 
-      const messageId = typeof info?.messageId === 'string' ? info.messageId : undefined;
-      logger.debug(`[smtp-provider] Delivered via SMTP to ${payload.to}${messageId ? ` (id=${messageId})` : ''}`);
+      const messageId =
+        typeof info?.messageId === "string" ? info.messageId : undefined;
+      logger.debug(
+        `[smtp-provider] Delivered via SMTP to ${payload.to}${messageId ? ` (id=${messageId})` : ""}`,
+      );
 
       return { success: true, provider: this.name, messageId };
     } catch (error) {

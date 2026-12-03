@@ -1,5 +1,5 @@
-import type { NextFunction, Request, Response } from 'express';
-import { vi } from 'vitest';
+import type { NextFunction, Request, Response } from "express";
+import { vi } from "vitest";
 
 export type MockResponse = Response & {
   status: ReturnType<typeof vi.fn>;
@@ -19,9 +19,9 @@ export const createMockResponse = (): MockResponse => {
 
 export const createMockRequest = (overrides: Partial<Request> = {}): Request =>
   ({
-    method: 'GET',
-    url: '/',
-    path: '/',
+    method: "GET",
+    url: "/",
+    path: "/",
     headers: {},
     query: {},
     params: {},
@@ -29,4 +29,5 @@ export const createMockRequest = (overrides: Partial<Request> = {}): Request =>
     ...overrides,
   }) as Request;
 
-export const createMockNext = (): NextFunction => vi.fn() as unknown as NextFunction;
+export const createMockNext = (): NextFunction =>
+  vi.fn() as unknown as NextFunction;

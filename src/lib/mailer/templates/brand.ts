@@ -1,8 +1,9 @@
-import { escapeHtml } from '@/utils/escapeHtml';
+import { escapeHtml } from "@/utils/escapeHtml";
 
-export const EMAIL_LOGO_URL = 'https://res.cloudinary.com/mixam/image/upload/v1795725614/dmxyjnyhaplncyv1mpln.png';
-export const EMAIL_BRAND_NAME = 'MegaTech';
-export const EMAIL_ORGANIZATION = 'Megatech Power Initiative';
+export const EMAIL_LOGO_URL =
+  "https://res.cloudinary.com/mixam/image/upload/v1795725614/dmxyjnyhaplncyv1mpln.png";
+export const EMAIL_BRAND_NAME = "MegaTech";
+export const EMAIL_ORGANIZATION = "Megatech Power Initiative";
 
 export const emailButton = (label: string, href: string): string =>
   `<a href="${escapeHtml(href)}" style="display:inline-block;background:#2f29b4;color:#ffffff;padding:15px 24px;text-decoration:none;font-size:14px;font-weight:700;line-height:1;border:1px solid #2f29b4">${escapeHtml(label)}</a>`;
@@ -10,7 +11,7 @@ export const emailButton = (label: string, href: string): string =>
 export const emailCode = (code: string): string =>
   `<div style="margin:24px 0;padding:20px;background:#f5f7fa;border:1px dashed #cbd5e1;text-align:center"><span style="font-size:30px;letter-spacing:7px;font-weight:700;color:#0f172a">${escapeHtml(code)}</span></div>`;
 
-export const emailLayout = (content: string, preheader = ''): string => `
+export const emailLayout = (content: string, preheader = ""): string => `
 <!doctype html>
 <html lang="en">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${EMAIL_BRAND_NAME}</title></head>

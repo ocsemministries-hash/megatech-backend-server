@@ -1,17 +1,28 @@
-import { EventEmitter } from 'node:events';
-import { logger } from '@/utils/logger';
+import { EventEmitter } from "node:events";
+import { logger } from "@/utils/logger";
 
 /** A background event listener. May be async; failures are always contained. */
 export type EventListener<T> = (payload: T) => void | Promise<void>;
 
 /** Payload keys that must never reach the logs in clear text. */
-const SENSITIVE_KEYS = new Set(['otp', 'password', 'oldPassword', 'newPassword', 'token', 'accessToken', 'refreshToken']);
+const SENSITIVE_KEYS = new Set([
+  "otp",
+  "password",
+  "oldPassword",
+  "newPassword",
+  "token",
+  "accessToken",
+  "refreshToken",
+]);
 
 /** Replaces sensitive payload values with a placeholder before logging. */
 const redact = (payload: unknown): unknown => {
-  if (!payload || typeof payload !== 'object') return payload;
+  if (!payload || typeof payload !== "object") return payload;
   return Object.fromEntries(
-    Object.entries(payload as Record<string, unknown>).map(([key, value]) => [key, SENSITIVE_KEYS.has(key) ? '[redacted]' : value])
+    Object.entries(payload as Record<string, unknown>).map(([key, value]) => [
+      key,
+      SENSITIVE_KEYS.has(key) ? "[redacted]" : value,
+    ]),
   );
 };
 
@@ -31,7 +42,9 @@ class TypedEventBus extends EventEmitter {
 
   /** Emits an event without letting a misbehaving listener break the caller. */
   public safeEmit<T>(eventName: string, payload: T): boolean {
-    logger.debug(`[event-bus] Emitting event: ${eventName}`, { payload: redact(payload) });
+    logger.debug(`[event-bus] Emitting event: ${eventName}`, {
+      payload: redact(payload),
+    });
     try {
       return this.emit(eventName, payload);
     } catch (error) {
@@ -50,7 +63,10 @@ class TypedEventBus extends EventEmitter {
         try {
           await listener(payload);
         } catch (error) {
-          logger.error(`[event-bus] Listener for "${eventName}" failed:`, error);
+          logger.error(
+            `[event-bus] Listener for "${eventName}" failed:`,
+            error,
+          );
         }
       })();
     });

@@ -1,5 +1,10 @@
-import { prisma } from '../dal/base/prisma.client';
-import { RBAC_ACTIONS, RBAC_RESOURCES, SYSTEM_ROLES, permissionKey } from './rbac.constants';
+import { prisma } from "../dal/base/prisma.client";
+import {
+  RBAC_ACTIONS,
+  RBAC_RESOURCES,
+  SYSTEM_ROLES,
+  permissionKey,
+} from "./rbac.constants";
 
 export interface PermissionSyncResult {
   /** Size of the full resource x action matrix. */
@@ -20,10 +25,10 @@ export interface PermissionSyncResult {
  */
 export const syncPermissions = async (
   resources: readonly string[] = RBAC_RESOURCES,
-  actions: readonly string[] = RBAC_ACTIONS
+  actions: readonly string[] = RBAC_ACTIONS,
 ): Promise<PermissionSyncResult> => {
   const ids = resources.flatMap((resource) =>
-    actions.map((action) => permissionKey(resource, action))
+    actions.map((action) => permissionKey(resource, action)),
   );
 
   if (ids.length === 0) return { total: 0, added: 0, skipped: 0 };
@@ -53,13 +58,18 @@ export const syncPermissions = async (
       return {
         id,
         resource: entry.resource,
-        action: entry.action.toUpperCase() as 'VIEW' | 'CREATE' | 'EXPORT' | 'UPDATE' | 'DELETE',
+        action: entry.action.toUpperCase() as
+          "VIEW" | "CREATE" | "EXPORT" | "UPDATE" | "DELETE",
       };
     }),
     skipDuplicates: true,
   });
 
-  return { total: ids.length, added: missing.length, skipped: ids.length - missing.length };
+  return {
+    total: ids.length,
+    added: missing.length,
+    skipped: ids.length - missing.length,
+  };
 };
 
 export interface RoleSyncResult {
@@ -80,17 +90,27 @@ export interface RoleSyncResult {
  * default role grants stay in `prisma/seed.ts`, so a grant a super admin
  * revoked is not silently restored on every boot.
  */
-export const syncRoles = async (roles: readonly { name: string; description: string; isSystem: boolean }[] = SYSTEM_ROLES): Promise<RoleSyncResult> => {
+export const syncRoles = async (
+  roles: readonly {
+    name: string;
+    description: string;
+    isSystem: boolean;
+  }[] = SYSTEM_ROLES,
+): Promise<RoleSyncResult> => {
   if (roles.length === 0) return { total: 0, added: 0, skipped: 0 };
   const result = await prisma.role.createMany({
     data: roles.map((role) => ({
       id: role.name.toLowerCase(),
-      name: role.name as 'SUPER_ADMIN' | 'ADMIN' | 'EDITOR' | 'VIEWER',
+      name: role.name as "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER",
       description: role.description,
       isSystem: role.isSystem,
     })),
     // Conflicts on id or name mean the role exists: skip it, never overwrite.
     skipDuplicates: true,
   });
-  return { total: roles.length, added: result.count, skipped: roles.length - result.count };
+  return {
+    total: roles.length,
+    added: result.count,
+    skipped: roles.length - result.count,
+  };
 };

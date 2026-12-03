@@ -1,21 +1,29 @@
-import type { Prisma, Role, RoleName } from '@prisma/client';
-import { prisma } from '../../base/prisma.client';
-import { BaseRepository } from '../../base/base.repository';
-import type { ModelDelegate } from '../../base/base.repository.types';
-import type { CreateRoleInput, UpdateRoleInput } from './role.schema';
+import type { Prisma, Role, RoleName } from "@prisma/client";
+import { prisma } from "../../base/prisma.client";
+import { BaseRepository } from "../../base/base.repository";
+import type { ModelDelegate } from "../../base/base.repository.types";
+import type { CreateRoleInput, UpdateRoleInput } from "./role.schema";
 
 const roleWithPermissionsInclude = {
   permissions: { include: { permission: true } },
 } satisfies Prisma.RoleInclude;
 
-export type RoleWithPermissions = Prisma.RoleGetPayload<{ include: typeof roleWithPermissionsInclude }>;
+export type RoleWithPermissions = Prisma.RoleGetPayload<{
+  include: typeof roleWithPermissionsInclude;
+}>;
 
-const mapWithPermissions = (role: RoleWithPermissions): Role & { permissionKeys: string[] } => ({
+const mapWithPermissions = (
+  role: RoleWithPermissions,
+): Role & { permissionKeys: string[] } => ({
   ...role,
   permissionKeys: role.permissions.map((rp) => rp.permission.id),
 });
 
-export class RoleRepository extends BaseRepository<Role, CreateRoleInput, UpdateRoleInput> {
+export class RoleRepository extends BaseRepository<
+  Role,
+  CreateRoleInput,
+  UpdateRoleInput
+> {
   constructor() {
     super(prisma.role as unknown as ModelDelegate<Role>);
   }
@@ -24,25 +32,37 @@ export class RoleRepository extends BaseRepository<Role, CreateRoleInput, Update
     return this.findFirst({ name });
   }
 
-  async findByIdWithPermissions(id: string): Promise<(Role & { permissionKeys: string[] }) | null> {
-    const row = await prisma.role.findUnique({ where: { id }, include: roleWithPermissionsInclude });
+  async findByIdWithPermissions(
+    id: string,
+  ): Promise<(Role & { permissionKeys: string[] }) | null> {
+    const row = await prisma.role.findUnique({
+      where: { id },
+      include: roleWithPermissionsInclude,
+    });
     return row ? mapWithPermissions(row) : null;
   }
 
-  async listWithPermissions(): Promise<(Role & { permissionKeys: string[] })[]> {
+  async listWithPermissions(): Promise<
+    (Role & { permissionKeys: string[] })[]
+  > {
     const rows = await prisma.role.findMany({
       include: roleWithPermissionsInclude,
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
     return rows.map(mapWithPermissions);
   }
 
-  async listWithPermissionsAndCounts(): Promise<(Role & { permissionKeys: string[]; adminCount: number })[]> {
+  async listWithPermissionsAndCounts(): Promise<
+    (Role & { permissionKeys: string[]; adminCount: number })[]
+  > {
     const rows = await prisma.role.findMany({
       include: roleWithPermissionsInclude,
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
-    const counts = await prisma.admin.groupBy({ by: ['roleId'], _count: { roleId: true } });
+    const counts = await prisma.admin.groupBy({
+      by: ["roleId"],
+      _count: { roleId: true },
+    });
     const countByRole = new Map(counts.map((c) => [c.roleId, c._count.roleId]));
     return rows.map((role) => ({
       ...mapWithPermissions(role),
@@ -50,7 +70,10 @@ export class RoleRepository extends BaseRepository<Role, CreateRoleInput, Update
     }));
   }
 
-  async assignPermissions(roleId: string, permissionKeys: string[]): Promise<void> {
+  async assignPermissions(
+    roleId: string,
+    permissionKeys: string[],
+  ): Promise<void> {
     await prisma.$transaction([
       prisma.rolePermission.deleteMany({ where: { roleId } }),
       prisma.rolePermission.createMany({

@@ -11,11 +11,11 @@ export interface MailAddress {
  * separately, while configuration stores them as a single `MAIL_FROM` string.
  */
 export const parseMailAddress = (raw: string): MailAddress => {
-  const value = (raw ?? '').trim();
+  const value = (raw ?? "").trim();
   const match = /^(.*?)\s*<\s*([^>]+)\s*>$/.exec(value);
 
   if (match) {
-    const name = match[1].replace(/^"|"$/g, '').trim();
+    const name = match[1].replace(/^"|"$/g, "").trim();
     return { email: match[2].trim(), ...(name ? { name } : {}) };
   }
 

@@ -1,15 +1,21 @@
-import type { Admin, Prisma } from '@prisma/client';
-import { prisma } from '../../base/prisma.client';
-import { BaseRepository } from '../../base/base.repository';
-import type { ModelDelegate } from '../../base/base.repository.types';
-import type { DbClient } from '../../base/transaction';
-import type { AdminRoleShape, CreateAdminInput, UpdateAdminInput } from './admin.schema';
+import type { Admin, Prisma } from "@prisma/client";
+import { prisma } from "../../base/prisma.client";
+import { BaseRepository } from "../../base/base.repository";
+import type { ModelDelegate } from "../../base/base.repository.types";
+import type { DbClient } from "../../base/transaction";
+import type {
+  AdminRoleShape,
+  CreateAdminInput,
+  UpdateAdminInput,
+} from "./admin.schema";
 
 const adminWithRoleInclude = {
   role: { include: { permissions: { include: { permission: true } } } },
 } satisfies Prisma.AdminInclude;
 
-export type AdminWithRole = Prisma.AdminGetPayload<{ include: typeof adminWithRoleInclude }>;
+export type AdminWithRole = Prisma.AdminGetPayload<{
+  include: typeof adminWithRoleInclude;
+}>;
 
 const mapWithRole = (admin: AdminWithRole): Admin & AdminRoleShape => ({
   ...admin,
@@ -17,7 +23,11 @@ const mapWithRole = (admin: AdminWithRole): Admin & AdminRoleShape => ({
   permissions: admin.role?.permissions.map((rp) => rp.permission.id) ?? [],
 });
 
-export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, UpdateAdminInput> {
+export class AdminRepository extends BaseRepository<
+  Admin,
+  CreateAdminInput,
+  UpdateAdminInput
+> {
   constructor() {
     super(prisma.admin as unknown as ModelDelegate<Admin>);
   }
@@ -26,7 +36,9 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
     return this.findFirst({ email: email.toLowerCase() });
   }
 
-  async findByEmailWithRole(email: string): Promise<(Admin & AdminRoleShape) | null> {
+  async findByEmailWithRole(
+    email: string,
+  ): Promise<(Admin & AdminRoleShape) | null> {
     const row = await prisma.admin.findUnique({
       where: { email: email.toLowerCase() },
       include: adminWithRoleInclude,
@@ -35,7 +47,10 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
   }
 
   async findByIdWithRole(id: string): Promise<(Admin & AdminRoleShape) | null> {
-    const row = await prisma.admin.findUnique({ where: { id }, include: adminWithRoleInclude });
+    const row = await prisma.admin.findUnique({
+      where: { id },
+      include: adminWithRoleInclude,
+    });
     return row ? mapWithRole(row) : null;
   }
 
@@ -44,7 +59,11 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
   }
 
   /** Partial admin update, joining the caller's transaction when `db` is given. */
-  async updateAdmin(id: string, data: UpdateAdminInput, db: DbClient = prisma): Promise<Admin> {
+  async updateAdmin(
+    id: string,
+    data: UpdateAdminInput,
+    db: DbClient = prisma,
+  ): Promise<Admin> {
     return db.admin.update({ where: { id }, data });
   }
 
@@ -52,7 +71,7 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
     await this.update(id, { lastLoginAt: new Date() } as UpdateAdminInput);
   }
 
-  async countByStatus(status: Admin['status']): Promise<number> {
+  async countByStatus(status: Admin["status"]): Promise<number> {
     return this.count({ status });
   }
 
@@ -69,9 +88,9 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
     const where: Prisma.AdminWhereInput = search
       ? {
           OR: [
-            { email: { contains: search, mode: 'insensitive' } },
-            { firstName: { contains: search, mode: 'insensitive' } },
-            { lastName: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: "insensitive" } },
+            { firstName: { contains: search, mode: "insensitive" } },
+            { lastName: { contains: search, mode: "insensitive" } },
           ],
         }
       : {};
@@ -80,7 +99,7 @@ export class AdminRepository extends BaseRepository<Admin, CreateAdminInput, Upd
       prisma.admin.findMany({
         where,
         include: adminWithRoleInclude,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         take: perPage,
         skip: (page - 1) * perPage,
       }),

@@ -1,8 +1,8 @@
-import app from './app.js';
-import { ENV } from '@/config/env.js';
-import { logger } from '@/utils/logger.js';
-import { startCronJobs } from '@/lib/cron/index.js';
-import { runDeployTasks } from '@/lib/db/deploy.js';
+import app from "./app.js";
+import { ENV } from "@/config/env.js";
+import { logger } from "@/utils/logger.js";
+import { startCronJobs } from "@/lib/cron/index.js";
+import { runDeployTasks } from "@/lib/db/deploy.js";
 
 const start = async (): Promise<void> => {
   // Boot-time database bootstrap: applies pending migrations and the
@@ -19,18 +19,18 @@ const start = async (): Promise<void> => {
 
   // Graceful Shutdown
   const shutdown = () => {
-    logger.info('Received kill signal, shutting down gracefully...');
+    logger.info("Received kill signal, shutting down gracefully...");
     server.close(() => {
-      logger.info('Closed remaining connections.');
+      logger.info("Closed remaining connections.");
       process.exit(0);
     });
   };
 
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
 };
 
 start().catch((error) => {
-  logger.error('Failed to start server:', error);
+  logger.error("Failed to start server:", error);
   process.exit(1);
 });

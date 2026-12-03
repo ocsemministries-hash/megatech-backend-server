@@ -1,6 +1,6 @@
-import type { AdminStatus, RoleName } from '@prisma/client';
-import type { AdminListResult } from './admin.types';
-import type { AdminWithPermissions } from '@/lib/security/principal';
+import type { AdminStatus, RoleName } from "@prisma/client";
+import type { AdminListResult } from "./admin.types";
+import type { AdminWithPermissions } from "@/lib/security/principal";
 
 export interface AdminDto {
   id: string;

@@ -1,4 +1,4 @@
-export type AiProviderName = 'gemini' | 'openai' | 'openrouter';
+export type AiProviderName = "gemini" | "openai" | "openrouter";
 
 export type AiTextOptions = {
   prompt: string;

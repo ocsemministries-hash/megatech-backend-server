@@ -1,4 +1,4 @@
-import type { Prisma, QuotationStatus } from '@prisma/client';
+import type { Prisma, QuotationStatus } from "@prisma/client";
 
 export interface QuotationListParams {
   page?: number;

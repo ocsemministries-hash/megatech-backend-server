@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const categoryListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -8,7 +8,12 @@ export const categoryListQuerySchema = z.object({
 
 export const createCategorySchema = z.object({
   name: z.string().trim().min(1).max(120),
-  slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(160)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().trim().max(500).nullable().optional(),
   sortOrder: z.number().int().min(0).max(1_000_000).optional(),
   published: z.boolean().optional(),

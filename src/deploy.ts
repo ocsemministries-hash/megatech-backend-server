@@ -1,6 +1,6 @@
-import { runDeployTasks } from '@/lib/db/deploy.js';
-import { prisma } from '@/lib/dal/base/prisma.client.js';
-import { logger } from '@/utils/logger.js';
+import { runDeployTasks } from "@/lib/db/deploy.js";
+import { prisma } from "@/lib/dal/base/prisma.client.js";
+import { logger } from "@/utils/logger.js";
 
 /**
  * Standalone database bootstrap entry point.
@@ -21,7 +21,7 @@ const main = async (): Promise<void> => {
 };
 
 main().catch(async (error) => {
-  logger.error('[deploy] Database bootstrap failed:', error);
+  logger.error("[deploy] Database bootstrap failed:", error);
   await prisma.$disconnect().catch(() => undefined);
   process.exit(1);
 });

@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENV_SCENARIOS } from '../../fixtures/env.fixtures';
-import { restoreEnv, setEnv } from '../../helpers/testEnv';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ENV_SCENARIOS } from "../../fixtures/env.fixtures";
+import { restoreEnv, setEnv } from "../../helpers/testEnv";
 
 // env.ts calls dotenv.config() on import, which would re-inject the developer's
 // real .env into the scrubbed process.env and make these tests depend on local
 // machine state. Mock it out so scenarios are driven purely by setEnv().
-vi.mock('dotenv', () => ({ default: { config: () => ({ parsed: {} }) } }));
+vi.mock("dotenv", () => ({ default: { config: () => ({ parsed: {} }) } }));
 
-describe('ENV configuration', () => {
+describe("ENV configuration", () => {
   beforeEach(() => {
     setEnv({});
   });
@@ -16,10 +16,10 @@ describe('ENV configuration', () => {
     restoreEnv();
   });
 
-  it.each(ENV_SCENARIOS)('$name', async ({ overrides, expected }) => {
+  it.each(ENV_SCENARIOS)("$name", async ({ overrides, expected }) => {
     setEnv(overrides);
 
-    const { ENV } = await import('@/config/env');
+    const { ENV } = await import("@/config/env");
 
     expect(ENV.PORT).toBe(expected.PORT);
     expect(ENV.NODE_ENV).toBe(expected.NODE_ENV);

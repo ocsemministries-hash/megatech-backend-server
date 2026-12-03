@@ -1,12 +1,20 @@
-import crypto from 'node:crypto';
-import { ENV } from '@/config/env';
+import crypto from "node:crypto";
+import { ENV } from "@/config/env";
 
 /** Sub-folders a browser upload may target; everything stays under CLOUDINARY_UPLOAD_FOLDER. */
-export const CLOUDINARY_UPLOAD_SUBFOLDERS = ['media', 'thumbnails', 'avatars', 'payments', 'documents', 'magazine-images'] as const;
+export const CLOUDINARY_UPLOAD_SUBFOLDERS = [
+  "media",
+  "thumbnails",
+  "avatars",
+  "payments",
+  "documents",
+  "magazine-images",
+] as const;
 
-export type CloudinaryUploadSubfolder = (typeof CLOUDINARY_UPLOAD_SUBFOLDERS)[number];
+export type CloudinaryUploadSubfolder =
+  (typeof CLOUDINARY_UPLOAD_SUBFOLDERS)[number];
 
-export type CloudinaryResourceType = 'image' | 'video' | 'raw' | 'auto';
+export type CloudinaryResourceType = "image" | "video" | "raw" | "auto";
 
 export interface UploadSignature {
   cloudName: string;
@@ -20,21 +28,26 @@ export interface UploadSignature {
 /** Signs Cloudinary upload params: sha1 of the sorted `k=v&…` string plus the API secret. No SDK needed. */
 export const signUploadParams = (
   params: Record<string, string | number>,
-  secret: string = ENV.CLOUDINARY_API_SECRET
+  secret: string = ENV.CLOUDINARY_API_SECRET,
 ): string => {
   const payload = Object.keys(params)
     .sort()
     .map((key) => `${key}=${params[key]}`)
-    .join('&');
-  return crypto.createHash('sha1').update(payload + secret).digest('hex');
+    .join("&");
+  return crypto
+    .createHash("sha1")
+    .update(payload + secret)
+    .digest("hex");
 };
 
 const resolveFolder = (subfolder?: string): string => {
   const base = ENV.CLOUDINARY_UPLOAD_FOLDER;
   if (!subfolder) return base;
-  if (!(CLOUDINARY_UPLOAD_SUBFOLDERS as readonly string[]).includes(subfolder)) {
+  if (
+    !(CLOUDINARY_UPLOAD_SUBFOLDERS as readonly string[]).includes(subfolder)
+  ) {
     throw new Error(
-      `Invalid upload folder "${subfolder}". Allowed: ${CLOUDINARY_UPLOAD_SUBFOLDERS.join(', ')}.`
+      `Invalid upload folder "${subfolder}". Allowed: ${CLOUDINARY_UPLOAD_SUBFOLDERS.join(", ")}.`,
     );
   }
   return `${base}/${subfolder}`;
@@ -43,7 +56,7 @@ const resolveFolder = (subfolder?: string): string => {
 /** Builds a short-lived signed-upload grant (timestamp + forced folder); file bytes go browser → Cloudinary. */
 export const buildUploadSignature = (
   opts: { folder?: string; resourceType: CloudinaryResourceType },
-  now: Date = new Date()
+  now: Date = new Date(),
 ): UploadSignature => {
   const timestamp = Math.floor(now.getTime() / 1000);
   const folder = resolveFolder(opts.folder);
@@ -63,7 +76,7 @@ export const isOwnCloudinaryUrl = (url: string): boolean => {
   try {
     const parsed = new URL(url);
     return (
-      parsed.hostname === 'res.cloudinary.com' &&
+      parsed.hostname === "res.cloudinary.com" &&
       parsed.pathname.startsWith(`/${ENV.CLOUDINARY_CLOUD_NAME}/`)
     );
   } catch {
@@ -76,12 +89,14 @@ export const extractPublicId = (url: string): string | null => {
   if (!isOwnCloudinaryUrl(url)) return null;
   try {
     const pathname = new URL(url).pathname;
-    const marker = '/upload/';
+    const marker = "/upload/";
     const markerIndex = pathname.indexOf(marker);
     if (markerIndex === -1) return null;
-    let rest = pathname.slice(markerIndex + marker.length).replace(/^v\d+\//, '');
+    let rest = pathname
+      .slice(markerIndex + marker.length)
+      .replace(/^v\d+\//, "");
     if (!rest) return null;
-    const dotIndex = rest.lastIndexOf('.');
+    const dotIndex = rest.lastIndexOf(".");
     if (dotIndex > 0) rest = rest.slice(0, dotIndex);
     return rest || null;
   } catch {

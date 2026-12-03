@@ -1,4 +1,4 @@
-import type { CapturedMail } from './types';
+import type { CapturedMail } from "./types";
 
 /**
  * In-memory sink for messages that were rendered but never handed to a

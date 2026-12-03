@@ -1,9 +1,9 @@
-import { ENV } from '@/config/env';
-import { logger } from '@/utils/logger';
-import { captureMail } from './capture';
-import { renderTemplate } from './render';
-import { RestProvider } from './providers/rest.provider';
-import { SmtpProvider } from './providers/smtp.provider';
+import { ENV } from "@/config/env";
+import { logger } from "@/utils/logger";
+import { captureMail } from "./capture";
+import { renderTemplate } from "./render";
+import { RestProvider } from "./providers/rest.provider";
+import { SmtpProvider } from "./providers/smtp.provider";
 import type {
   EmailDeliveryMode,
   IMailProvider,
@@ -11,7 +11,7 @@ import type {
   MailSendResult,
   MailTemplateKey,
   SendEmailPayload,
-} from './types';
+} from "./types";
 
 export interface EmailServiceOptions {
   /** Defaults to `ENV.EMAIL_DELIVERY_MODE`. */
@@ -25,7 +25,7 @@ export interface EmailServiceOptions {
 
 const describeError = (error: unknown): string => {
   if (error instanceof Error) return error.message;
-  if (typeof error === 'string') return error;
+  if (typeof error === "string") return error;
   try {
     return JSON.stringify(error);
   } catch {
@@ -55,7 +55,7 @@ export class EmailService {
   constructor(
     private readonly rest: IMailProvider = new RestProvider(),
     private readonly smtp: IMailProvider = new SmtpProvider(),
-    options: EmailServiceOptions = {}
+    options: EmailServiceOptions = {},
   ) {
     this.mode = options.mode ?? ENV.EMAIL_DELIVERY_MODE;
     this.dryRunOverride = options.dryRun;
@@ -64,7 +64,7 @@ export class EmailService {
   /** No transport is usable -> render + capture rather than attempt a send. */
   public isDryRun(): boolean {
     if (this.dryRunOverride !== undefined) return this.dryRunOverride;
-    if (ENV.NODE_ENV === 'test') return true;
+    if (ENV.NODE_ENV === "test") return true;
     return !this.rest.isConfigured() && !this.smtp.isConfigured();
   }
 
@@ -72,7 +72,9 @@ export class EmailService {
     return {
       delivered: result.success,
       provider: result.provider,
-      ...(result.messageId !== undefined ? { messageId: result.messageId } : {}),
+      ...(result.messageId !== undefined
+        ? { messageId: result.messageId }
+        : {}),
       ...(result.error !== undefined ? { error: result.error } : {}),
     };
   }
@@ -81,17 +83,28 @@ export class EmailService {
    * Runs one provider attempt and normalises a rejection into a failed result,
    * so a misbehaving transport still triggers the configured fallback.
    */
-  private async attempt(provider: IMailProvider, payload: SendEmailPayload): Promise<MailProviderResult> {
+  private async attempt(
+    provider: IMailProvider,
+    payload: SendEmailPayload,
+  ): Promise<MailProviderResult> {
     try {
       return await provider.send(payload);
     } catch (error) {
-      logger.error(`[email-service] ${provider.name} provider rejected unexpectedly:`, error);
+      logger.error(
+        `[email-service] ${provider.name} provider rejected unexpectedly:`,
+        error,
+      );
       return { success: false, provider: provider.name, error };
     }
   }
 
-  private dryRun<K extends MailTemplateKey>(payload: SendEmailPayload<K>, html: string): MailSendResult {
-    logger.info(`[mailer:dry-run] to=${payload.to} subject="${payload.subject}" template=${payload.template}`);
+  private dryRun<K extends MailTemplateKey>(
+    payload: SendEmailPayload<K>,
+    html: string,
+  ): MailSendResult {
+    logger.info(
+      `[mailer:dry-run] to=${payload.to} subject="${payload.subject}" template=${payload.template}`,
+    );
     captureMail({
       to: payload.to,
       subject: payload.subject,
@@ -100,23 +113,27 @@ export class EmailService {
       replyTo: payload.replyTo,
       cc: payload.cc,
     });
-    return { delivered: false, preview: html, provider: 'DRY_RUN' };
+    return { delivered: false, preview: html, provider: "DRY_RUN" };
   }
 
   /** Sends one message through the configured channel(s). Never throws. */
-  public async send<K extends MailTemplateKey>(payload: SendEmailPayload<K>): Promise<MailSendResult> {
+  public async send<K extends MailTemplateKey>(
+    payload: SendEmailPayload<K>,
+  ): Promise<MailSendResult> {
     try {
       const html = renderTemplate(payload.template, payload.data);
 
       if (this.isDryRun()) return this.dryRun(payload, html);
 
-      logger.debug(`[email-service] Dispatching "${payload.template}" to ${payload.to} (mode=${this.mode})`);
+      logger.debug(
+        `[email-service] Dispatching "${payload.template}" to ${payload.to} (mode=${this.mode})`,
+      );
 
-      if (this.mode === 'REST') {
+      if (this.mode === "REST") {
         return this.toResult(await this.attempt(this.rest, payload));
       }
 
-      if (this.mode === 'SMTP') {
+      if (this.mode === "SMTP") {
         return this.toResult(await this.attempt(this.smtp, payload));
       }
 
@@ -125,25 +142,34 @@ export class EmailService {
       if (primary.success) return this.toResult(primary);
 
       logger.warn(
-        `[email-service] Primary REST channel failed, switching to SMTP fallback... (${describeError(primary.error)})`
+        `[email-service] Primary REST channel failed, switching to SMTP fallback... (${describeError(primary.error)})`,
       );
 
       const fallback = await this.attempt(this.smtp, payload);
       if (fallback.success) {
-        logger.info(`[email-service] SMTP fallback delivered "${payload.template}" to ${payload.to}`);
+        logger.info(
+          `[email-service] SMTP fallback delivered "${payload.template}" to ${payload.to}`,
+        );
         return this.toResult(fallback);
       }
 
       logger.error(
         `[email-service] All channels failed for ${payload.to} (REST: ${describeError(primary.error)} | SMTP: ${describeError(
-          fallback.error
-        )})`
+          fallback.error,
+        )})`,
       );
 
-      return { delivered: false, provider: fallback.provider, error: fallback.error ?? primary.error };
+      return {
+        delivered: false,
+        provider: fallback.provider,
+        error: fallback.error ?? primary.error,
+      };
     } catch (error) {
       // Rendering/validation problems must not surface as rejections either.
-      logger.error(`[email-service] Unexpected failure while sending to ${payload.to}:`, error);
+      logger.error(
+        `[email-service] Unexpected failure while sending to ${payload.to}:`,
+        error,
+      );
       return { delivered: false, error };
     }
   }

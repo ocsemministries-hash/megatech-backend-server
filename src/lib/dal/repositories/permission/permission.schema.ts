@@ -1,4 +1,4 @@
-import type { PermissionAction } from '@prisma/client';
+import type { PermissionAction } from "@prisma/client";
 
 export interface CreatePermissionInput {
   id: string;

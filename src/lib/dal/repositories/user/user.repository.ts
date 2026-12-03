@@ -1,10 +1,14 @@
-import type { User } from '@prisma/client';
-import { prisma } from '../../base/prisma.client';
-import { BaseRepository } from '../../base/base.repository';
-import type { ModelDelegate } from '../../base/base.repository.types';
-import type { CreateUserInput, UpdateUserInput } from './user.schema';
+import type { User } from "@prisma/client";
+import { prisma } from "../../base/prisma.client";
+import { BaseRepository } from "../../base/base.repository";
+import type { ModelDelegate } from "../../base/base.repository.types";
+import type { CreateUserInput, UpdateUserInput } from "./user.schema";
 
-export class UserRepository extends BaseRepository<User, CreateUserInput, UpdateUserInput> {
+export class UserRepository extends BaseRepository<
+  User,
+  CreateUserInput,
+  UpdateUserInput
+> {
   constructor() {
     super(prisma.user as unknown as ModelDelegate<User>);
   }

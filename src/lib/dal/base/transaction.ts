@@ -1,5 +1,5 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
-import { prisma } from './prisma.client';
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { prisma } from "./prisma.client";
 
 /** Any client a repository write can join: the global client or an interactive transaction. */
 export type DbClient = Prisma.TransactionClient | PrismaClient;

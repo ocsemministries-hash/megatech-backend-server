@@ -1,7 +1,13 @@
-import { vi } from 'vitest';
-import type { NextFunction, Request, Response } from 'express';
+import { vi } from "vitest";
+import type { NextFunction, Request, Response } from "express";
 
-const ENV_KEYS = ['PORT', 'NODE_ENV', 'CORS_ORIGIN', 'ADMIN_WEB_URL', 'FRONTEND_WEB_URL'] as const;
+const ENV_KEYS = [
+  "PORT",
+  "NODE_ENV",
+  "CORS_ORIGIN",
+  "ADMIN_WEB_URL",
+  "FRONTEND_WEB_URL",
+] as const;
 type EnvKey = (typeof ENV_KEYS)[number];
 type EnvOverrides = Partial<Record<EnvKey, string>>;
 

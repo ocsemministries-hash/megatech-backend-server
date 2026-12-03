@@ -1,5 +1,5 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { z } from 'zod';
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { z } from "zod";
 
 /**
  * Validates a request body (or object shape) against a zod schema and replaces
@@ -13,7 +13,9 @@ export const validate =
       const firstIssue = parsed.error.issues[0];
       res.status(400).json({
         success: false,
-        error: firstIssue ? `${firstIssue.path.join('.') || 'body'}: ${firstIssue.message}` : 'Invalid request body',
+        error: firstIssue
+          ? `${firstIssue.path.join(".") || "body"}: ${firstIssue.message}`
+          : "Invalid request body",
       });
       return;
     }

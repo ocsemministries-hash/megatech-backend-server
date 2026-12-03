@@ -1,7 +1,7 @@
-import type { NewsletterCampaign, Subscriber } from '@prisma/client';
+import type { NewsletterCampaign, Subscriber } from "@prisma/client";
 
 /** Submission origin as the admin UI reads it: `user` = signed-in partner. */
-export type SubscriberSourceDto = 'public' | 'user';
+export type SubscriberSourceDto = "public" | "user";
 
 /** Admin subscriber row: everything the mailing-list table shows. */
 export interface AdminSubscriberDto {
@@ -10,7 +10,7 @@ export interface AdminSubscriberDto {
   name: string | null;
   source: SubscriberSourceDto;
   userId: string | null;
-  status: 'ACTIVE' | 'UNSUBSCRIBED';
+  status: "ACTIVE" | "UNSUBSCRIBED";
   subscribedAt: string;
   unsubscribedAt: string | null;
   createdAt: string;
@@ -21,7 +21,7 @@ export const toAdminSubscriberDto = (row: Subscriber): AdminSubscriberDto => ({
   id: row.id,
   email: row.email,
   name: row.name,
-  source: row.source === 'USER' ? 'user' : 'public',
+  source: row.source === "USER" ? "user" : "public",
   userId: row.userId,
   status: row.status,
   subscribedAt: row.subscribedAt.toISOString(),
@@ -49,7 +49,7 @@ export interface AdminCampaignDto {
   id: string;
   subject: string;
   body: string;
-  status: 'DRAFT' | 'SENDING' | 'SENT' | 'FAILED';
+  status: "DRAFT" | "SENDING" | "SENT" | "FAILED";
   audience: string;
   recipientCount: number;
   sentCount: number;
@@ -60,7 +60,9 @@ export interface AdminCampaignDto {
 }
 
 /** Shapes one campaign row; raw rows never leave. */
-export const toAdminCampaignDto = (row: NewsletterCampaign): AdminCampaignDto => ({
+export const toAdminCampaignDto = (
+  row: NewsletterCampaign,
+): AdminCampaignDto => ({
   id: row.id,
   subject: row.subject,
   body: row.body,

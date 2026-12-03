@@ -1,8 +1,12 @@
-import { ENV } from '@/config/env';
-import { logger } from '@/utils/logger';
-import { parseMailAddress } from '../address';
-import { renderTemplate } from '../render';
-import type { IMailProvider, MailProviderResult, SendEmailPayload } from '../types';
+import { ENV } from "@/config/env";
+import { logger } from "@/utils/logger";
+import { parseMailAddress } from "../address";
+import { renderTemplate } from "../render";
+import type {
+  IMailProvider,
+  MailProviderResult,
+  SendEmailPayload,
+} from "../types";
 
 /** Everything the provider needs, injectable so tests never touch the network. */
 export interface RestProviderConfig {
@@ -42,7 +46,7 @@ interface MailtrapResponseBody {
 
 const describeError = (error: unknown): string => {
   if (error instanceof Error) return error.message;
-  if (typeof error === 'string') return error;
+  if (typeof error === "string") return error;
   try {
     return JSON.stringify(error);
   } catch {
@@ -58,9 +62,11 @@ const describeError = (error: unknown): string => {
  * to SMTP instead of failing the caller.
  */
 export class RestProvider implements IMailProvider {
-  public readonly name = 'REST' as const;
+  public readonly name = "REST" as const;
 
-  constructor(private readonly config: RestProviderConfig = restConfigFromEnv()) {}
+  constructor(
+    private readonly config: RestProviderConfig = restConfigFromEnv(),
+  ) {}
 
   public isConfigured(): boolean {
     return Boolean(this.config.token && this.config.apiUrl);
@@ -80,7 +86,8 @@ export class RestProvider implements IMailProvider {
     };
 
     if (payload.replyTo) body.reply_to = { email: payload.replyTo };
-    if (payload.cc && payload.cc.length > 0) body.cc = payload.cc.map((email) => ({ email }));
+    if (payload.cc && payload.cc.length > 0)
+      body.cc = payload.cc.map((email) => ({ email }));
 
     return body;
   }
@@ -93,21 +100,28 @@ export class RestProvider implements IMailProvider {
         return {
           success: false,
           provider: this.name,
-          error: new Error('REST transport is not configured (MAILTRAP_API_TOKEN missing)'),
+          error: new Error(
+            "REST transport is not configured (MAILTRAP_API_TOKEN missing)",
+          ),
         };
       }
 
-      const body = this.buildBody(payload, renderTemplate(payload.template, payload.data));
-      logger.debug(`[rest-provider] POST ${endpoint} → ${payload.to} (template=${payload.template})`);
+      const body = this.buildBody(
+        payload,
+        renderTemplate(payload.template, payload.data),
+      );
+      logger.debug(
+        `[rest-provider] POST ${endpoint} → ${payload.to} (template=${payload.template})`,
+      );
 
       const response = await fetch(endpoint, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          "Content-Type": "application/json",
+          Accept: "application/json",
           // Mailtrap accepts either auth header; `Api-Token` is the documented one.
-          'Api-Token': this.config.token,
-          'User-Agent': this.config.userAgent,
+          "Api-Token": this.config.token,
+          "User-Agent": this.config.userAgent,
         },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(this.config.timeoutMs),
@@ -123,8 +137,12 @@ export class RestProvider implements IMailProvider {
       }
 
       if (!response.ok || parsed.success === false) {
-        const details = parsed.errors?.join('; ') || raw.slice(0, 300) || response.statusText;
-        logger.error(`[rest-provider] HTTP ${response.status} for ${payload.to}`, { status: response.status, details, raw });
+        const details =
+          parsed.errors?.join("; ") || raw.slice(0, 300) || response.statusText;
+        logger.error(
+          `[rest-provider] HTTP ${response.status} for ${payload.to}`,
+          { status: response.status, details, raw },
+        );
         return {
           success: false,
           provider: this.name,
@@ -133,7 +151,9 @@ export class RestProvider implements IMailProvider {
       }
 
       const messageId = parsed.message_ids?.[0];
-      logger.debug(`[rest-provider] Delivered via REST to ${payload.to}${messageId ? ` (id=${messageId})` : ''}`);
+      logger.debug(
+        `[rest-provider] Delivered via REST to ${payload.to}${messageId ? ` (id=${messageId})` : ""}`,
+      );
 
       return { success: true, provider: this.name, messageId };
     } catch (error) {

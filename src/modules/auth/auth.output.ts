@@ -1,6 +1,6 @@
-import type { AdminStatus, RoleName } from '@prisma/client';
-import type { AuthSession, OtpIssuedResult } from './auth.types';
-import type { AdminWithPermissions } from '@/lib/security/principal';
+import type { AdminStatus, RoleName } from "@prisma/client";
+import type { AuthSession, OtpIssuedResult } from "./auth.types";
+import type { AdminWithPermissions } from "@/lib/security/principal";
 
 export interface AdminPublicDto {
   id: string;
@@ -19,7 +19,9 @@ export interface AdminPublicDto {
 }
 
 /** Response shaping for admin identity exposed through auth endpoints. */
-export const toAdminPublicDto = (admin: AdminWithPermissions): AdminPublicDto => ({
+export const toAdminPublicDto = (
+  admin: AdminWithPermissions,
+): AdminPublicDto => ({
   id: admin.id,
   firstName: admin.firstName,
   lastName: admin.lastName,
@@ -46,10 +48,16 @@ export const toSessionDto = (session: AuthSession): SessionDto => ({
   admin: toAdminPublicDto(session.admin),
 });
 
-export const toMessageDto = (message: string): { message: string } => ({ message });
+export const toMessageDto = (message: string): { message: string } => ({
+  message,
+});
 
-export const toOtpIssuedDto = (result: OtpIssuedResult): { message: string; expiresInMinutes: number } => ({
-  message: result.otpSent ? 'Verification code sent' : 'Verification code generated (email disabled)',
+export const toOtpIssuedDto = (
+  result: OtpIssuedResult,
+): { message: string; expiresInMinutes: number } => ({
+  message: result.otpSent
+    ? "Verification code sent"
+    : "Verification code generated (email disabled)",
   expiresInMinutes: result.expiresInMinutes,
 });
 
@@ -57,7 +65,9 @@ export const toOtpIssuedDto = (result: OtpIssuedResult): { message: string; expi
  * Generic acknowledgement for a password-reset request. The wording never
  * depends on whether the account exists (anti-enumeration).
  */
-export const toPasswordResetRequestedDto = (expiresInMinutes: number): { message: string; expiresInMinutes: number } => ({
-  message: 'If an account exists for that email, a reset code has been sent',
+export const toPasswordResetRequestedDto = (
+  expiresInMinutes: number,
+): { message: string; expiresInMinutes: number } => ({
+  message: "If an account exists for that email, a reset code has been sent",
   expiresInMinutes,
 });

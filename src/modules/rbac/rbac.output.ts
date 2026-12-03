@@ -1,4 +1,8 @@
-import type { RoleRecord, RoleListResult, RbacResourcesResult } from './rbac.types';
+import type {
+  RoleRecord,
+  RoleListResult,
+  RbacResourcesResult,
+} from "./rbac.types";
 
 export const toRoleDto = (role: RoleRecord) => ({
   id: role.id,

@@ -1,12 +1,16 @@
-import type { NextFunction, Request, Response } from 'express';
-import { RbacUsecases } from './rbac.usecases';
-import { toResourcesDto, toRoleDto, toRoleListDto } from './rbac.output';
-import type { UpdateRolePermissionsDto } from './validation.schema';
+import type { NextFunction, Request, Response } from "express";
+import { RbacUsecases } from "./rbac.usecases";
+import { toResourcesDto, toRoleDto, toRoleListDto } from "./rbac.output";
+import type { UpdateRolePermissionsDto } from "./validation.schema";
 
 export class RbacController {
   constructor(private readonly usecases: RbacUsecases = new RbacUsecases()) {}
 
-  resources = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  resources = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const result = await this.usecases.resources();
       res.json({ success: true, data: toResourcesDto(result) });
@@ -15,7 +19,11 @@ export class RbacController {
     }
   };
 
-  listRoles = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  listRoles = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const result = await this.usecases.listRoles();
       res.json({ success: true, data: toRoleListDto(result) });
@@ -24,7 +32,11 @@ export class RbacController {
     }
   };
 
-  getRole = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  getRole = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const role = await this.usecases.getRole(req.params.id as string);
       res.json({ success: true, data: { role: toRoleDto(role) } });
@@ -33,20 +45,31 @@ export class RbacController {
     }
   };
 
-  updateRolePermissions = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  updateRolePermissions = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const body = req.body as UpdateRolePermissionsDto;
-      const role = await this.usecases.updateRolePermissions(req.params.id as string, body);
+      const role = await this.usecases.updateRolePermissions(
+        req.params.id as string,
+        body,
+      );
       res.json({ success: true, data: { role: toRoleDto(role) } });
     } catch (error) {
       next(error);
     }
   };
 
-  deleteRole = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  deleteRole = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       await this.usecases.deleteRole(req.params.id as string);
-      res.json({ success: true, message: 'Role deleted' });
+      res.json({ success: true, message: "Role deleted" });
     } catch (error) {
       next(error);
     }

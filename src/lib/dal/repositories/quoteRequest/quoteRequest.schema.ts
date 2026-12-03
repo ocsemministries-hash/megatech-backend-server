@@ -1,4 +1,8 @@
-import type { Prisma, QuoteRequestStatus, SubmissionSource } from '@prisma/client';
+import type {
+  Prisma,
+  QuoteRequestStatus,
+  SubmissionSource,
+} from "@prisma/client";
 
 export interface QuoteRequestListParams {
   page?: number;
@@ -22,5 +26,12 @@ export interface PublicQuoteRequestInput {
   sector?: string;
   location?: string;
   projectBrief: string;
-  items: Array<{ productId?: string; productName: string; productSku?: string; productSlug?: string; quantity: number; requestNotes?: string }>;
+  items: Array<{
+    productId?: string;
+    productName: string;
+    productSku?: string;
+    productSlug?: string;
+    quantity: number;
+    requestNotes?: string;
+  }>;
 }

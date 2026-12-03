@@ -1,16 +1,18 @@
-import * as templates from './templates';
+import * as templates from "./templates";
 
 /** Every template the mailer can render (key of the templates barrel). */
 export type MailTemplateKey = keyof typeof templates;
 
 /** Strongly-typed argument tuple for a given template. */
-export type MailTemplateData<K extends MailTemplateKey> = Parameters<(typeof templates)[K]>;
+export type MailTemplateData<K extends MailTemplateKey> = Parameters<
+  (typeof templates)[K]
+>;
 
 /** How `EmailService` chooses (and falls back between) transports. */
-export type EmailDeliveryMode = 'REST' | 'SMTP' | 'HYBRID_FALLBACK';
+export type EmailDeliveryMode = "REST" | "SMTP" | "HYBRID_FALLBACK";
 
 /** Concrete transport names that can actually deliver a message. */
-export type MailProviderName = 'REST' | 'SMTP';
+export type MailProviderName = "REST" | "SMTP";
 
 /**
  * Transport-agnostic outbound message.
@@ -65,7 +67,7 @@ export interface MailSendResult {
   delivered: boolean;
   /** Rendered HTML, returned by the dry-run path so callers can preview it. */
   preview?: string;
-  provider?: MailProviderName | 'DRY_RUN';
+  provider?: MailProviderName | "DRY_RUN";
   messageId?: string;
   error?: unknown;
 }

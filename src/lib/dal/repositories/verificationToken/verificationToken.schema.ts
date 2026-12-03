@@ -1,4 +1,4 @@
-import type { TokenChannel, TokenType } from '@prisma/client';
+import type { TokenChannel, TokenType } from "@prisma/client";
 
 export interface CreateVerificationTokenInput {
   tokenType: TokenType;
@@ -12,4 +12,5 @@ export interface CreateVerificationTokenInput {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type PrismaJsonValue = Record<string, unknown> | unknown[] | string | number | boolean | null;
+export type PrismaJsonValue =
+  Record<string, unknown> | unknown[] | string | number | boolean | null;

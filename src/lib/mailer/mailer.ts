@@ -1,7 +1,13 @@
-import { clearCapturedMails, getCapturedMails } from './capture';
-import { renderTemplate } from './render';
-import { emailService } from './email.service';
-import type { CapturedMail, MailSendResult, MailTemplateData, MailTemplateKey, SendEmailPayload } from './types';
+import { clearCapturedMails, getCapturedMails } from "./capture";
+import { renderTemplate } from "./render";
+import { emailService } from "./email.service";
+import type {
+  CapturedMail,
+  MailSendResult,
+  MailTemplateData,
+  MailTemplateKey,
+  SendEmailPayload,
+} from "./types";
 
 export { clearCapturedMails, getCapturedMails, renderTemplate };
 export type { CapturedMail, MailTemplateData, MailTemplateKey, MailSendResult };
@@ -12,7 +18,8 @@ export type { CapturedMail, MailTemplateData, MailTemplateKey, MailSendResult };
  * Kept because module usecases (and their tests) inject a mail sender typed with
  * this name.
  */
-export type SendMailInput<K extends MailTemplateKey = MailTemplateKey> = SendEmailPayload<K>;
+export type SendMailInput<K extends MailTemplateKey = MailTemplateKey> =
+  SendEmailPayload<K>;
 
 /**
  * Single entry point for outbound mail.
@@ -23,5 +30,6 @@ export type SendMailInput<K extends MailTemplateKey = MailTemplateKey> = SendEma
  * every channel fails, so background event handlers can never crash the
  * process through an unhandled rejection.
  */
-export const sendMail = <K extends MailTemplateKey>(input: SendMailInput<K>): Promise<MailSendResult> =>
-  emailService.send(input);
+export const sendMail = <K extends MailTemplateKey>(
+  input: SendMailInput<K>,
+): Promise<MailSendResult> => emailService.send(input);

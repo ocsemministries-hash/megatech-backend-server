@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const itemSchema = z.object({
   productId: z.string().uuid().optional(),
@@ -24,12 +24,36 @@ export const quoteRequestListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().max(120).optional(),
-  status: z.enum(['NEW', 'ACKNOWLEDGED', 'IN_REVIEW', 'QUOTED', 'ACCEPTED', 'CONVERTED', 'DECLINED', 'CANCELLED', 'CLOSED']).optional(),
+  status: z
+    .enum([
+      "NEW",
+      "ACKNOWLEDGED",
+      "IN_REVIEW",
+      "QUOTED",
+      "ACCEPTED",
+      "CONVERTED",
+      "DECLINED",
+      "CANCELLED",
+      "CLOSED",
+    ])
+    .optional(),
   assignedAdminId: z.string().uuid().optional(),
 });
 
 export const updateQuoteRequestSchema = z.object({
-  status: z.enum(['NEW', 'ACKNOWLEDGED', 'IN_REVIEW', 'QUOTED', 'ACCEPTED', 'CONVERTED', 'DECLINED', 'CANCELLED', 'CLOSED']).optional(),
+  status: z
+    .enum([
+      "NEW",
+      "ACKNOWLEDGED",
+      "IN_REVIEW",
+      "QUOTED",
+      "ACCEPTED",
+      "CONVERTED",
+      "DECLINED",
+      "CANCELLED",
+      "CLOSED",
+    ])
+    .optional(),
   internalNotes: z.string().trim().max(10_000).nullable().optional(),
   customerNotes: z.string().trim().max(10_000).nullable().optional(),
   assignedAdminId: z.string().uuid().nullable().optional(),
