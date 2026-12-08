@@ -39,6 +39,7 @@ import { adminCustomerRouter } from "@/modules/customer/customer.route";
 import { initializeEventListeners } from "@/lib/events";
 import { adminAiRouter } from "@/modules/ai/ai.route";
 import { adminMagazineRouter } from "@/modules/magazine/magazine.route";
+import { publicSettingsRouter, adminSettingsRouter } from "@/modules/siteSettings/siteSettings.route";
 
 const app = express();
 
@@ -98,7 +99,9 @@ app.use("/api/v1/admin/orders", adminOrderRouter());
 app.use("/api/v1/support-requests", supportRouter());
 app.use("/api/v1/admin/support-requests", adminSupportRouter());
 app.use("/api/v1/site-content", publicContentRouter());
+app.use("/api/v1/site-settings", publicSettingsRouter());
 app.use("/api/v1/admin/site-content", adminContentRouter());
+app.use("/api/v1/admin/site-settings", adminSettingsRouter());
 app.use("/api/v1/admin/media", adminMediaRouter());
 app.use("/api/v1/admin/customers", adminCustomerRouter());
 app.use("/api/v1/admin/ai", adminAiRouter());

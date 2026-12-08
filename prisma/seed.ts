@@ -25,6 +25,7 @@ const GRANTED_RESOURCES = [
   "quotations",
   "orders",
   "siteContent",
+  "siteSettings",
   "supportRequests",
   "customers",
 ] as const;
@@ -108,6 +109,32 @@ async function main() {
   );
   const grants = await seedDefaultGrants();
   console.log(`Role grants: ${grants} role-permission row(s) ensured.`);
+  await prisma.siteSettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      phone: "+234 704 308 0145",
+      whatsappUrl: "https://wa.me/2347043080145",
+      email: "megatechpowerinitiative@gmail.com",
+      address: "Victoria Island, Lagos, Nigeria",
+      operationHours: "Monday to Saturday, 9am to 6pm",
+      socialLinks: [
+        { platform: "linkedin", url: "", enabled: false },
+        { platform: "facebook", url: "", enabled: false },
+        { platform: "instagram", url: "", enabled: false },
+        { platform: "x", url: "", enabled: false },
+      ],
+      homepageMetrics: [
+        { value: "5+", label: "Years in operation" },
+        { value: "200+", label: "Completed projects" },
+        { value: "50+", label: "Satisfied clients" },
+        { value: "15+", label: "Institute partnerships" },
+      ],
+      showHomepageMetrics: true,
+    },
+  });
+  console.log("Site settings ensured.");
 }
 
 main()

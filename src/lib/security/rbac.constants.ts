@@ -20,6 +20,7 @@ export const RBAC_RESOURCES = [
   "quotations",
   "orders",
   "siteContent",
+  "siteSettings",
   "supportRequests",
   "customers",
   "magazines",

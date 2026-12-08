@@ -34,7 +34,7 @@ export class ProductController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const product = await this.products.getBySlug(req.params.slug as string);
+      const product = await this.products.getByIdentifier(req.params.slug as string);
       res.json({
         success: true,
         data: { product: toPublicProductDto(product) },
