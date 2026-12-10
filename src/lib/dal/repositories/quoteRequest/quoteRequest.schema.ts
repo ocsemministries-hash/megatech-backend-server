@@ -1,8 +1,4 @@
-import type {
-  Prisma,
-  QuoteRequestStatus,
-  SubmissionSource,
-} from "@prisma/client";
+import type { Prisma, QuoteRequestStatus, SubmissionSource, QuotationType } from "@prisma/client";
 
 export interface QuoteRequestListParams {
   page?: number;
@@ -19,6 +15,7 @@ export type UpdateQuoteRequestInput = Prisma.QuoteRequestUpdateInput;
 export interface PublicQuoteRequestInput {
   userId?: string;
   source: SubmissionSource;
+  type?: QuotationType;
   requesterName: string;
   requesterEmail: string;
   requesterPhone: string;

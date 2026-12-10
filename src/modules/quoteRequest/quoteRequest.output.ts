@@ -1,8 +1,6 @@
 import type { QuoteRequest } from "@prisma/client";
 
-export const toQuoteRequestDto = (
-  row: QuoteRequest & { items?: unknown[] },
-) => ({
+export const toQuoteRequestDto = (row: QuoteRequest & { items?: unknown[] }) => ({
   id: row.id,
   reference: row.reference,
   userId: row.userId,
@@ -14,6 +12,7 @@ export const toQuoteRequestDto = (
   location: row.location,
   projectBrief: row.projectBrief,
   source: row.source,
+  type: row.type,
   status: row.status,
   internalNotes: row.internalNotes,
   customerNotes: row.customerNotes,

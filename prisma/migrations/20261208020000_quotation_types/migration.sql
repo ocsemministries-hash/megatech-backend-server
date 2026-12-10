@@ -1,0 +1,7 @@
+CREATE TYPE "QuotationType" AS ENUM ('PRODUCT', 'SERVICE');
+
+ALTER TABLE "QuoteRequest"
+ADD COLUMN "type" "QuotationType" NOT NULL DEFAULT 'PRODUCT';
+
+ALTER TABLE "Quotation"
+ADD COLUMN "type" "QuotationType" NOT NULL DEFAULT 'PRODUCT';

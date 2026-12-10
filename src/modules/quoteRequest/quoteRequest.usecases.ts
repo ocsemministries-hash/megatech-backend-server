@@ -2,10 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Prisma, SubmissionSource } from "@prisma/client";
 import { prisma } from "@/lib/dal/base/prisma.client";
 import { HttpError } from "@/lib/errors/http.error";
-import {
-  assertTransition,
-  QUOTE_REQUEST_TRANSITIONS,
-} from "@/lib/domain/domain.rules";
+import { assertTransition, QUOTE_REQUEST_TRANSITIONS } from "@/lib/domain/domain.rules";
 import { eventBus } from "@/lib/events/event-bus";
 import { QuoteRequestRepository } from "@/lib/dal/repositories/quoteRequest/quoteRequest.repository";
 import type {
@@ -29,11 +26,7 @@ export class QuoteRequestUsecases {
           where: { id: item.productId, status: "PUBLISHED" },
           include: { category: true },
         });
-        if (!product)
-          throw new HttpError(
-            400,
-            `Product is not available: ${item.productName}`,
-          );
+        if (!product) throw new HttpError(400, `Product is not available: ${item.productName}`);
         return {
           ...item,
           productName: product.name,
@@ -52,6 +45,7 @@ export class QuoteRequestUsecases {
       location: input.location ?? null,
       projectBrief: input.projectBrief,
       source: (user ? "USER" : "PUBLIC") as SubmissionSource,
+      type: input.type,
       user: user ? { connect: { id: user.id } } : undefined,
       items: { create: items },
     });
@@ -69,8 +63,7 @@ export class QuoteRequestUsecases {
   }
   async getMine(id: string, userId: string) {
     const row = await this.requests.findById(id);
-    if (!row || row.userId !== userId)
-      throw new HttpError(404, "Quote request not found");
+    if (!row || row.userId !== userId) throw new HttpError(404, "Quote request not found");
     return row;
   }
   listAdmin(query: QuoteRequestListQuery) {

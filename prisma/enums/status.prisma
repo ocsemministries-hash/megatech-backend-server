@@ -81,6 +81,11 @@ enum QuotationStatus {
   CONVERTED
 }
 
+enum QuotationType {
+  PRODUCT
+  SERVICE
+}
+
 enum OrderStatus {
   PENDING
   CONFIRMED

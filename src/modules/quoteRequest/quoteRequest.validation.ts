@@ -16,6 +16,7 @@ export const createQuoteRequestSchema = z.object({
   company: z.string().trim().max(160).optional(),
   sector: z.string().trim().max(100).optional(),
   location: z.string().trim().max(160).optional(),
+  type: z.enum(["PRODUCT", "SERVICE"]).default("PRODUCT"),
   projectBrief: z.string().trim().min(10).max(10_000),
   items: z.array(itemSchema).min(1).max(100),
 });

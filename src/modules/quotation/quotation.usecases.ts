@@ -2,10 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Prisma, QuotationStatus } from "@prisma/client";
 import { prisma } from "@/lib/dal/base/prisma.client";
 import { HttpError } from "@/lib/errors/http.error";
-import {
-  assertTransition,
-  QUOTATION_TRANSITIONS,
-} from "@/lib/domain/domain.rules";
+import { assertTransition, QUOTATION_TRANSITIONS } from "@/lib/domain/domain.rules";
 import { QuotationRepository } from "@/lib/dal/repositories/quotation/quotation.repository";
 import type {
   CreateQuotationDto,
@@ -29,13 +26,13 @@ export class QuotationUsecases {
       0,
     );
     const total = subtotal + input.adjustmentMinor;
-    if (total < 0)
-      throw new HttpError(400, "Quotation total cannot be negative");
+    if (total < 0) throw new HttpError(400, "Quotation total cannot be negative");
     return this.quotations.create({
       quoteNumber: number(),
       quoteRequest: { connect: { id: request.id } },
       user: request.userId ? { connect: { id: request.userId } } : undefined,
       createdBy: { connect: { id: adminId } },
+      type: request.type,
       currency: input.currency,
       subtotalMinor: subtotal,
       adjustmentMinor: input.adjustmentMinor,
@@ -104,10 +101,7 @@ export class QuotationUsecases {
   async convertToOrder(id: string, adminId: string) {
     const quotation = await this.get(id);
     if (quotation.status !== "ACCEPTED")
-      throw new HttpError(
-        409,
-        "Only an accepted quotation can become an order",
-      );
+      throw new HttpError(409, "Only an accepted quotation can become an order");
     return prisma.$transaction(async (db) => {
       const existing = await db.order.findUnique({
         where: { quotationId: id },
@@ -118,9 +112,7 @@ export class QuotationUsecases {
           orderNumber: `MTO-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomBytes(3).toString("hex").toUpperCase()}`,
           quoteRequest: { connect: { id: quotation.quoteRequestId } },
           quotation: { connect: { id } },
-          user: quotation.userId
-            ? { connect: { id: quotation.userId } }
-            : undefined,
+          user: quotation.userId ? { connect: { id: quotation.userId } } : undefined,
           assignedAdmin: { connect: { id: adminId } },
         },
       });
